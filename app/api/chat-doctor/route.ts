@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     const message = rawMessage.trim()
     const history = Array.isArray(rawHistory) ? rawHistory : []
     const openaiKey = process.env.OPENAI_API_KEY
-    const googleKey = "AIzaSyBzmMbmGpGmrDubqdv0nBSxorNfVTlK_rI"
+    const googleKey = process.env.GOOGLE_API_KEY
 
     console.log("[chat-doctor] Incoming", {
       hasOpenAI: Boolean(openaiKey),

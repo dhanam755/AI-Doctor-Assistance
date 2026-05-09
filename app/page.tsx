@@ -2,249 +2,225 @@
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Stethoscope, Pill, Shield, Github, Linkedin, Home, Users, Brain } from "lucide-react"
+import { Stethoscope, Pill, Users, Brain, ArrowRight, Shield, Heart, Activity, Sparkles, Linkedin, Github, ChevronRight } from "lucide-react"
+import { motion, useInView } from "framer-motion"
+import { useRef } from "react"
+
+const fadeUp = (delay = 0) => ({
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.6, delay, ease: [0.25, 0.4, 0.25, 1] } },
+})
+
+const features = [
+  {
+    icon: Stethoscope,
+    title: "AI Symptom Checker",
+    desc: "Describe symptoms in natural language and receive AI-powered health insights with possible conditions, severity levels, and personalized next steps.",
+    href: "/symptoms?tab=analysis&chat=1",
+    iconClass: "icon-glow-indigo",
+    iconColor: "text-indigo-500",
+    tag: "Most Popular",
+  },
+  {
+    icon: Pill,
+    title: "Medicine Database",
+    desc: "Search 1000+ medicines with detailed dosage, side effects, drug interactions, and real INR pricing. Scan medicine strips with your camera.",
+    href: "/medicines",
+    iconClass: "icon-glow-emerald",
+    iconColor: "text-emerald-500",
+    tag: "1000+ Medicines",
+  },
+  {
+    icon: Users,
+    title: "Find Doctors",
+    desc: "Browse 25+ verified specialists across Kolkata. View ratings, consultation fees, availability, and connect directly via phone.",
+    href: "/doctors",
+    iconClass: "icon-glow-violet",
+    iconColor: "text-violet-500",
+    tag: "Verified Profiles",
+  },
+]
+
+const stats = [
+  { value: "25+", label: "Verified Doctors", icon: Users, iconClass: "icon-glow-blue", iconColor: "text-blue-500" },
+  { value: "1000+", label: "Medicines", icon: Pill, iconClass: "icon-glow-emerald", iconColor: "text-emerald-500" },
+  { value: "AI", label: "Powered Analysis", icon: Brain, iconClass: "icon-glow-indigo", iconColor: "text-indigo-500" },
+  { value: "24/7", label: "Emergency Help", icon: Shield, iconClass: "icon-glow-rose", iconColor: "text-rose-500" },
+]
+
+function AnimatedSection({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  const ref = useRef(null)
+  const isInView = useInView(ref, { once: true, margin: "-60px" })
+  return (
+    <div ref={ref} className={className}>
+      <motion.div
+        initial={{ opacity: 0, y: 32 }}
+        animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 32 }}
+        transition={{ duration: 0.7, ease: [0.25, 0.4, 0.25, 1] }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  )
+}
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
-      {/* Header with Navigation (Medicines before Doctors) */}
-      <header className="bg-white/80 backdrop-blur-sm border-b sticky top-0 z-40">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between mb-4">
-            <Link href="/" className="flex items-center space-x-2">
-              <Stethoscope className="h-8 w-8 text-blue-600" />
-              <h1 className="text-2xl font-bold text-gray-900">AI Doctor Assistance</h1>
-            </Link>
-            {/* Removed AI Online badge */}
-            <div className="flex items-center space-x-2" />
-          </div>
+    <div className="relative overflow-hidden">
+      {/* ========== HERO ========== */}
+      <section className="relative gradient-hero">
+        {/* Animated decorative blobs */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[600px] pointer-events-none -z-0">
+          <div className="absolute top-12 left-0 w-[340px] h-[340px] bg-indigo-200/30 rounded-full blur-[80px] animate-blob" />
+          <div className="absolute top-32 right-0 w-[280px] h-[280px] bg-cyan-200/25 rounded-full blur-[80px] animate-blob" style={{ animationDelay: "-3s" }} />
+          <div className="absolute bottom-0 left-1/4 w-[220px] h-[220px] bg-emerald-200/20 rounded-full blur-[60px] animate-blob" style={{ animationDelay: "-5s" }} />
+        </div>
 
-          <nav className="flex items-center justify-center space-x-1 bg-gray-100 rounded-lg p-1">
-            <Button
-              variant="default"
-              size="sm"
-              className="flex items-center space-x-2 bg-blue-600 transition-all duration-300 hover:scale-105"
-            >
-              <Home className="h-4 w-4" />
-              <span>Home</span>
-            </Button>
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-20 sm:pt-28 pb-8 sm:pb-12 text-center">
+          <motion.div {...fadeUp(0)}>
+            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-[13px] font-semibold mb-8">
+              <Sparkles className="h-3.5 w-3.5" />
+              AI-Powered Healthcare for India
+            </span>
+          </motion.div>
+
+          <motion.h1
+            {...fadeUp(0.1)}
+            className="text-[2.75rem] sm:text-[3.5rem] lg:text-[4.25rem] font-extrabold leading-[1.08] tracking-tight text-slate-900 mb-6"
+          >
+            Your Intelligent
+            <br />
+            <span className="gradient-text-heal">Healthcare</span> Companion
+          </motion.h1>
+
+          <motion.p
+            {...fadeUp(0.2)}
+            className="text-lg sm:text-xl text-slate-500 max-w-2xl mx-auto mb-10 leading-relaxed font-medium"
+          >
+            Get instant medical guidance, analyze symptoms with AI,<br className="hidden sm:block" />
+            discover medicines, and connect with qualified doctors.
+          </motion.p>
+
+          <motion.div {...fadeUp(0.3)} className="flex items-center justify-center gap-3 flex-wrap">
             <Link href="/symptoms?tab=analysis&chat=1">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="flex items-center space-x-2 transition-all duration-300 hover:scale-105 hover:bg-blue-50"
-              >
-                <Stethoscope className="h-4 w-4" />
-                <span>Symptoms</span>
-              </Button>
-            </Link>
-            <Link href="/medicines">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="flex items-center space-x-2 transition-all duration-300 hover:scale-105 hover:bg-blue-50"
-              >
-                <Pill className="h-4 w-4" />
-                <span>Medicines</span>
-              </Button>
+              <button className="gradient-btn-primary inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl text-white font-semibold text-[15px] transition-all duration-300 cursor-pointer">
+                <Stethoscope className="h-[18px] w-[18px]" />
+                Check Symptoms
+                <ArrowRight className="h-4 w-4 ml-0.5" />
+              </button>
             </Link>
             <Link href="/doctors">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="flex items-center space-x-2 transition-all duration-300 hover:scale-105 hover:bg-blue-50"
-              >
-                <Users className="h-4 w-4" />
-                <span>Doctors</span>
-              </Button>
+              <button className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-white text-slate-700 font-semibold text-[15px] border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300 hover:-translate-y-px transition-all duration-300 cursor-pointer">
+                <Users className="h-[18px] w-[18px]" />
+                Find Doctors
+              </button>
             </Link>
-          </nav>
-        </div>
-      </header>
-
-      {/* Hero (simplified) */}
-      <section className="container mx-auto px-4 py-16">
-        <div className="text-center mb-12">
-          <h2 className="text-5xl font-bold text-gray-900 mb-6">Your AI-Powered Healthcare Companion</h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
-            Get instant medical guidance, analyze symptoms, discover medicines, and connect with qualified doctors.
-          </p>
-          <div className="flex items-center justify-center gap-3 flex-wrap">
-            <Link href="/symptoms?tab=analysis&chat=1">
-              <Button size="lg" className="bg-blue-600 hover:bg-blue-700">
-                <Stethoscope className="h-5 w-5 mr-2" />
-                AI Symptom Checker
-              </Button>
-            </Link>
-            <Link href="/doctors">
-              <Button size="lg" variant="outline" className="bg-transparent">
-                <Users className="h-5 w-5 mr-2" />
-                Find Qualified Doctors
-              </Button>
-            </Link>
-            <Link href="/medicines">
-              <Button size="lg" variant="outline" className="bg-transparent">
-                <Pill className="h-5 w-5 mr-2" />
-                Medicine Database
-              </Button>
-            </Link>
-          </div>
-        </div>
-
-        {/* Stats (removed 24/7 card) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-          <Card className="text-center">
-            <CardContent className="p-6">
-              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Users className="h-6 w-6 text-blue-600" />
-              </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">25+</h3>
-              <p className="text-gray-600">Qualified Doctors</p>
-            </CardContent>
-          </Card>
-          <Card className="text-center">
-            <CardContent className="p-6">
-              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Pill className="h-6 w-6 text-green-600" />
-              </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">1000+</h3>
-              <p className="text-gray-600">Medicines Database</p>
-            </CardContent>
-          </Card>
-          <Card className="text-center">
-            <CardContent className="p-6">
-              <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Brain className="h-6 w-6 text-purple-600" />
-              </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">AI</h3>
-              <p className="text-gray-600">Powered Analysis</p>
-            </CardContent>
-          </Card>
+          </motion.div>
         </div>
       </section>
 
-      {/* Medical Disclaimer */}
-      <section className="py-12 px-4 bg-yellow-50 border-t border-yellow-200">
-        <div className="container mx-auto">
-          <div className="bg-white rounded-lg p-6 border border-yellow-200">
-            <h4 className="text-lg font-semibold text-gray-900 mb-3 flex items-center">
-              <Shield className="h-5 w-5 text-yellow-600 mr-2" />
-              Important Medical Disclaimer
-            </h4>
-            <p className="text-gray-700 text-sm leading-relaxed">
-              This AI Doctor Assistance platform is for informational purposes only and should not replace professional
-              medical advice, diagnosis, or treatment. Always consult qualified healthcare professionals. In case of
-              emergency, contact emergency services immediately.
+      {/* ========== STATS ========== */}
+      <section className="relative -mt-2 z-10">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <AnimatedSection>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {stats.map((stat, i) => (
+                <div key={i} className="card-elevated p-5 sm:p-6 text-center group cursor-default">
+                  <div className={`w-11 h-11 ${stat.iconClass} rounded-2xl flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-300`}>
+                    <stat.icon className={`h-[18px] w-[18px] ${stat.iconColor}`} />
+                  </div>
+                  <div className="text-2xl sm:text-[28px] font-extrabold text-slate-900 mb-0.5 tracking-tight">
+                    {stat.value}
+                  </div>
+                  <div className="text-[13px] text-slate-400 font-medium">{stat.label}</div>
+                </div>
+              ))}
+            </div>
+          </AnimatedSection>
+        </div>
+      </section>
+
+      {/* ========== FEATURES ========== */}
+      <section className="py-20 sm:py-28">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <AnimatedSection className="text-center mb-14">
+            <p className="text-[13px] font-semibold text-indigo-500 uppercase tracking-widest mb-3">Features</p>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+              How Can We Help?
+            </h2>
+            <p className="text-slate-400 max-w-lg mx-auto font-medium">
+              Choose a feature below to get started with your healthcare journey
             </p>
+          </AnimatedSection>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {features.map((f, i) => (
+              <AnimatedSection key={f.title}>
+                <Link href={f.href} className="block h-full">
+                  <div className="card-interactive p-7 sm:p-8 h-full flex flex-col group">
+                    <div className="flex items-center justify-between mb-5">
+                      <div className={`w-12 h-12 ${f.iconClass} rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
+                        <f.icon className={`h-[22px] w-[22px] ${f.iconColor}`} />
+                      </div>
+                      <span className="text-[11px] font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-lg uppercase tracking-wider">
+                        {f.tag}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-900 mb-2 group-hover:text-indigo-600 transition-colors duration-300">
+                      {f.title}
+                    </h3>
+                    <p className="text-[14px] text-slate-400 leading-relaxed flex-1 mb-4">
+                      {f.desc}
+                    </p>
+                    <div className="flex items-center text-indigo-500 font-semibold text-[13px] group-hover:gap-2 transition-all duration-300">
+                      Get Started
+                      <ChevronRight className="h-4 w-4 ml-0.5 group-hover:translate-x-0.5 transition-transform" />
+                    </div>
+                  </div>
+                </Link>
+              </AnimatedSection>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* About Developer */}
-      <section className="py-16 px-4 bg-blue-50">
-        <div className="container mx-auto">
-          <div className="max-w-4xl mx-auto text-center">
-            <h3 className="text-3xl font-bold text-gray-900 mb-6">About the Developer</h3>
-            <div className="bg-white rounded-lg p-8 shadow-lg">
-              <p className="text-gray-700 leading-relaxed mb-6">
-                This project is developed and maintained by <strong>Ashish Chandra Acharjee</strong>, a passionate
-                developer dedicated to solving real-world problems through AI and technology innovation. AI Doctor
-                Assistance was created to improve healthcare access for everyone.
-              </p>
-              <p className="text-gray-600 mb-6">Connect with me for feedback, collaboration, or ideas!</p>
-              <div className="flex justify-center gap-4">
-                <Button variant="outline" asChild>
-                  <a
-                    href="https://www.linkedin.com/in/ashish-chandra-acharjee/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2"
-                  >
-                    <Linkedin className="h-5 w-5" />
-                    LinkedIn
-                  </a>
-                </Button>
-                <Button variant="outline" asChild>
-                  <a
-                    href="https://github.com/ashishacharjee"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2"
-                  >
-                    <Github className="h-5 w-5" />
-                    GitHub
-                  </a>
-                </Button>
-              </div>
+      {/* ========== ABOUT ========== */}
+      <section className="pb-20 sm:pb-28">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6">
+          <AnimatedSection>
+            <div className="text-center mb-10">
+              <p className="text-[13px] font-semibold text-indigo-500 uppercase tracking-widest mb-3">About</p>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                The Developer
+              </h2>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Footer (Support column removed previously) */}
-      <footer className="bg-gray-900 text-white py-12">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div>
-              <div className="flex items-center space-x-2 mb-4">
-                <Stethoscope className="h-6 w-6 text-blue-400" />
-                <h3 className="text-lg font-bold">AI Doctor Assistance</h3>
+            <div className="card-elevated p-8 sm:p-10 text-center">
+              <div className="w-20 h-20 bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-500 rounded-[22px] flex items-center justify-center mx-auto mb-5 shadow-lg shadow-indigo-500/20 animate-float">
+                <span className="text-[22px] font-extrabold text-white">AA</span>
               </div>
-              <p className="text-gray-400 text-sm">
-                Your trusted AI-powered healthcare companion for medical guidance and doctor consultations.
+              <h3 className="text-xl font-bold text-slate-900 mb-1">Ashish Chandra Acharjee</h3>
+              <p className="text-[13px] text-slate-400 font-medium mb-5">Developer & AI Enthusiast</p>
+              <p className="text-slate-500 leading-relaxed max-w-md mx-auto mb-6 text-[15px]">
+                Passionate developer dedicated to solving real-world problems through AI and technology.
+                AI Doctor Assistance was created to improve healthcare access for everyone.
               </p>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Quick Links</h4>
-              <ul className="space-y-2 text-sm text-gray-400">
-                <li>
-                  <Link href="/symptoms?tab=analysis&chat=1" className="hover:text-white">
-                    AI Symptom Checker
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/doctors" className="hover:text-white">
-                    Find Doctors
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/medicines" className="hover:text-white">
-                    Medicine Database
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Connect</h4>
-              <div className="flex space-x-4">
-                <a
-                  href="https://www.linkedin.com/in/ashish-chandra-acharjee/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gray-400 hover:text-white"
+              <div className="flex gap-3 justify-center">
+                <a href="https://www.linkedin.com/in/ashish-chandra-acharjee/" target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-[13px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 hover:border-slate-300 hover:shadow-sm hover:-translate-y-px transition-all duration-200"
                 >
-                  LinkedIn
+                  <Linkedin className="h-4 w-4" />LinkedIn
                 </a>
-                <a
-                  href="https://github.com/ashishacharjee"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gray-400 hover:text-white"
+                <a href="https://github.com/ashishacharjee" target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-[13px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 hover:border-slate-300 hover:shadow-sm hover:-translate-y-px transition-all duration-200"
                 >
-                  GitHub
+                  <Github className="h-4 w-4" />GitHub
                 </a>
               </div>
-              <p className="text-xs text-gray-500 mt-4">Emergency: Call 102 (Ambulance) or 108 (Emergency Services)</p>
             </div>
-          </div>
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center">
-            <p className="text-gray-400 text-sm">
-              © 2025 AI Doctor Assistance. All rights reserved. | Made with ❤️ for better healthcare
-            </p>
-          </div>
+          </AnimatedSection>
         </div>
-      </footer>
+      </section>
     </div>
   )
 }

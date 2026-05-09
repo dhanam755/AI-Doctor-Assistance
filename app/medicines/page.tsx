@@ -1,22 +1,15 @@
 "use client"
 
 import type React from "react"
-
 import { useEffect, useRef, useState } from "react"
-import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
+import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Stethoscope, Search, Camera, Upload, Pill, AlertTriangle, Star, Home, Users, Activity } from 'lucide-react'
+import { Search, Camera, Upload, Pill, AlertTriangle, Star, Activity, Shield, Package, ChevronRight } from "lucide-react"
 import { LiveCameraScanner } from "@/components/live-camera-scanner"
-import {
-  searchMedicines,
-  type Medicine,
-  getMedicineSuggestions,
-  searchMedicineByBarcode,
-} from "@/lib/medicine-database"
+import { searchMedicines, type Medicine, getMedicineSuggestions, searchMedicineByBarcode } from "@/lib/medicine-database"
+import { motion } from "framer-motion"
 
 export default function MedicinesPage() {
   const [searchQuery, setSearchQuery] = useState("")
@@ -30,480 +23,236 @@ export default function MedicinesPage() {
   const handleSearch = async (query?: string) => {
     const q = typeof query === "string" ? query : searchQuery
     if (!q.trim()) return
-
     setIsSearching(true)
     try {
-      // Simulate API delay
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise(r => setTimeout(r, 200))
       const results = searchMedicines(q)
       setSearchResults(results)
       setSelectedMedicine(results[0] || null)
-    } catch (error) {
-      console.error("Search error:", error)
-      setSearchResults([])
-      setSelectedMedicine(null)
-    } finally {
-      setIsSearching(false)
-    }
+    } finally { setIsSearching(false) }
   }
 
   const onChangeQuery = (val: string) => {
     setSearchQuery(val)
-    if (val.trim()) {
-      const next = getMedicineSuggestions(val)
-      setSuggestions(next)
-    } else {
-      setSuggestions([])
-    }
+    setSuggestions(val.trim() ? getMedicineSuggestions(val) : [])
   }
 
-  const pickSuggestion = (s: string) => {
-    setSearchQuery(s)
-    setSuggestions([])
-    setTimeout(() => handleSearch(s), 50)
-  }
+  const pickSuggestion = (s: string) => { setSearchQuery(s); setSuggestions([]); setTimeout(() => handleSearch(s), 50) }
 
-  const handleFileUploadInCameraTab = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
-
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]; if (!file) return
     setIsSearching(true)
     try {
-      // Basic "OCR" simulation: try to use the filename, else fallback
       const namePart = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ")
       const bestGuess = namePart.length > 2 ? namePart : ""
-      let results: Medicine[] = []
-      if (bestGuess) {
-        results = searchMedicines(bestGuess)
-      }
-
-      // Try barcode fallback if filename looks like a barcode (digits)
-      if (results.length === 0) {
-        const digitsInName = namePart.replace(/\D/g, "")
-        if (digitsInName.length >= 8) {
-          const m = searchMedicineByBarcode(digitsInName)
-          if (m) results = [m]
-        }
-      }
-
-      setSearchQuery(bestGuess)
-      setSearchResults(results)
-      setSelectedMedicine(results[0] || null)
-    } finally {
-      setIsSearching(false)
-    }
+      let results: Medicine[] = bestGuess ? searchMedicines(bestGuess) : []
+      if (!results.length) { const d = namePart.replace(/\D/g, ""); if (d.length >= 8) { const m = searchMedicineByBarcode(d); if (m) results = [m] } }
+      setSearchQuery(bestGuess); setSearchResults(results); setSelectedMedicine(results[0] || null)
+    } finally { setIsSearching(false) }
   }
 
-  // Close suggestions when clicking outside
   useEffect(() => {
-    function onDocClick(e: MouseEvent) {
-      if (suggestionsRef.current && !suggestionsRef.current.contains(e.target as Node)) {
-        setSuggestions([])
-      }
-    }
-    document.addEventListener("click", onDocClick)
-    return () => document.removeEventListener("click", onDocClick)
+    function onDocClick(e: MouseEvent) { if (suggestionsRef.current && !suggestionsRef.current.contains(e.target as Node)) setSuggestions([]) }
+    document.addEventListener("click", onDocClick); return () => document.removeEventListener("click", onDocClick)
   }, [])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
-      {/* Header with Navigation (Medicines before Doctors; no Dashboard) */}
-      <header className="bg-white/80 backdrop-blur-sm border-b sticky top-0 z-40">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between mb-4">
-            <Link href="/" className="flex items-center space-x-2">
-              <Stethoscope className="h-8 w-8 text-blue-600" />
-              <h1 className="text-2xl font-bold text-gray-900">AI Doctor Assistance</h1>
-            </Link>
-            <div className="flex items-center space-x-2">
-              <Badge variant="secondary" className="bg-green-100 text-green-800">
-                <Pill className="h-3 w-3 mr-1" />
-                Medicine Database
-              </Badge>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      {/* Header */}
+      <motion.div className="text-center mb-10" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 text-[12px] font-semibold mb-5">
+          <Package className="h-3 w-3" />1000+ Medicines
+        </span>
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">Medicine Database</h1>
+        <p className="text-slate-400 max-w-lg mx-auto text-[15px] font-medium">
+          Search medicines, compare details, and learn about dosage, precautions, and side effects.
+        </p>
+      </motion.div>
+
+      {/* Safety */}
+      <div className="flex items-start gap-3 bg-amber-50/50 border border-amber-100 rounded-2xl p-4 mb-8">
+        <div className="icon-glow-amber rounded-xl p-2 flex-shrink-0 mt-0.5">
+          <AlertTriangle className="h-4 w-4 text-amber-500" />
+        </div>
+        <div>
+          <h4 className="text-[13px] font-bold text-slate-700 mb-0.5">Medicine Safety</h4>
+          <p className="text-[13px] text-slate-400">Always consult a healthcare professional before taking any medication. Check expiry dates and dosage.</p>
+        </div>
+      </div>
+
+      <Tabs defaultValue="search" className="w-full">
+        <TabsList className="grid w-full grid-cols-3 mb-8 bg-slate-100/80 p-1 rounded-2xl h-12">
+          <TabsTrigger value="search" className="rounded-xl text-[13px] font-semibold data-[state=active]:bg-white data-[state=active]:shadow-sm">By Name</TabsTrigger>
+          <TabsTrigger value="camera" className="rounded-xl text-[13px] font-semibold data-[state=active]:bg-white data-[state=active]:shadow-sm">Camera Scan</TabsTrigger>
+          <TabsTrigger value="upload" className="rounded-xl text-[13px] font-semibold data-[state=active]:bg-white data-[state=active]:shadow-sm">Upload Image</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="search" className="space-y-5">
+          <div className="card-elevated p-6 sm:p-8">
+            <div className="flex items-center gap-2.5 mb-5">
+              <div className="icon-glow-blue rounded-xl p-2"><Search className="h-4 w-4 text-blue-500" /></div>
+              <h3 className="font-bold text-slate-900 text-[15px]">Search Medicines</h3>
+            </div>
+            <div className="relative" ref={suggestionsRef}>
+              <div className="flex gap-2">
+                <Input placeholder="e.g., Paracetamol, Crocin, Dolo 650" value={searchQuery}
+                  onChange={e => onChangeQuery(e.target.value)} className="flex-1 rounded-xl border-slate-200 focus:border-indigo-300 focus:ring-indigo-100 h-11 text-[14px]"
+                  onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); handleSearch(); setSuggestions([]) } }}
+                />
+                <button onClick={() => handleSearch()} disabled={isSearching || !searchQuery.trim()}
+                  className="gradient-btn-primary inline-flex items-center gap-1.5 px-5 h-11 rounded-xl text-white text-[13px] font-semibold disabled:opacity-50 cursor-pointer transition-all"
+                >
+                  <Search className="h-4 w-4" />{isSearching ? "..." : "Search"}
+                </button>
+              </div>
+              {suggestions.length > 0 && (
+                <div className="absolute z-20 mt-2 w-full rounded-2xl border border-slate-200 bg-white shadow-xl overflow-hidden">
+                  {suggestions.map(s => (
+                    <button key={s} type="button" className="w-full text-left px-4 py-3 hover:bg-indigo-50 text-[13px] text-slate-600 transition-colors flex items-center gap-2 cursor-pointer"
+                      onClick={() => pickSuggestion(s)}
+                    >
+                      <Pill className="h-3.5 w-3.5 text-slate-300" />{s}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="mt-4">
+              <p className="text-[12px] font-semibold text-slate-400 uppercase tracking-widest mb-2">Popular</p>
+              <div className="flex flex-wrap gap-1.5">
+                {["Paracetamol", "Crocin", "Dolo 650", "Ibuprofen", "Azithromycin", "Omeprazole", "Cetirizine", "Metformin"].map(m => (
+                  <button key={m} onClick={() => pickSuggestion(m)}
+                    className="px-3 py-1.5 rounded-lg text-[12px] font-medium text-slate-400 bg-slate-50 border border-slate-100 hover:border-indigo-200 hover:text-indigo-500 hover:bg-indigo-50/50 transition-all cursor-pointer"
+                  >{m}</button>
+                ))}
+              </div>
             </div>
           </div>
 
-          <nav className="flex items-center justify-center space-x-1 bg-gray-100 rounded-lg p-1">
-            <Link href="/">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="flex items-center space-x-2 transition-all duration-300 hover:scale-105 hover:bg-blue-50"
-              >
-                <Home className="h-4 w-4" />
-                <span>Home</span>
-              </Button>
-            </Link>
-            <Link href="/symptoms?tab=analysis&chat=1">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="flex items-center space-x-2 transition-all duration-300 hover:scale-105 hover:bg-blue-50"
-              >
-                <Stethoscope className="h-4 w-4" />
-                <span>Symptoms</span>
-              </Button>
-            </Link>
-            <Button
-              variant="default"
-              size="sm"
-              className="flex items-center space-x-2 bg-blue-600 transition-all duration-300 hover:scale-105"
-            >
-              <Pill className="h-4 w-4" />
-              <span>Medicines</span>
-            </Button>
-            <Link href="/doctors">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="flex items-center space-x-2 transition-all duration-300 hover:scale-105 hover:bg-blue-50"
-              >
-                <Users className="h-4 w-4" />
-                <span>Doctors</span>
-              </Button>
-            </Link>
-          </nav>
-        </div>
-      </header>
-
-      <div className="container mx-auto px-4 py-8">
-        {/* Page Header */}
-        <div className="text-center mb-8">
-          <h2 className="text-4xl font-bold text-gray-900 mb-4">Medicine Database</h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Search for medicines, compare details, and learn usage, dosage, precautions, and side effects. Use camera
-            features for quick identification.
-          </p>
-        </div>
-
-        {/* Safety Warning */}
-        <div className="mb-8">
-          <Card className="border-orange-200 bg-orange-50">
-            <CardContent className="p-6">
-              <div className="flex items-start space-x-3">
-                <AlertTriangle className="h-6 w-6 text-orange-600 flex-shrink-0 mt-1" />
-                <div>
-                  <h4 className="font-semibold text-orange-900 mb-2">Important Medicine Safety Information</h4>
-                  <p className="text-orange-800 text-sm mb-3">
-                    Always consult with a healthcare professional before taking any medication. Check expiry dates,
-                    dosage instructions, and potential side effects. Never share prescription medications.
-                  </p>
-                  <div className="flex space-x-2">
-                    <Badge className="bg-orange-100 text-orange-800 text-xs">Prescription Required</Badge>
-                    <Badge className="bg-orange-100 text-orange-800 text-xs">Check Expiry Date</Badge>
-                    <Badge className="bg-orange-100 text-orange-800 text-xs">Follow Dosage</Badge>
+          {/* Medicine Detail */}
+          {searchResults.length > 0 && selectedMedicine && (
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="card-elevated overflow-hidden">
+              <div className="bg-gradient-to-r from-indigo-50/50 via-blue-50/30 to-cyan-50/50 px-6 sm:px-8 py-5 border-b border-slate-100">
+                <div className="flex items-start justify-between flex-wrap gap-2">
+                  <div>
+                    <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">{selectedMedicine.name}</h3>
+                    <p className="text-[13px] text-slate-400 mt-0.5">{selectedMedicine.genericName}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-2xl font-extrabold text-emerald-600 tracking-tight">₹{selectedMedicine.price}</p>
+                    <div className="flex items-center justify-end gap-1 mt-0.5">
+                      <Star className="h-3 w-3 text-amber-400 fill-amber-400" />
+                      <span className="text-[12px] text-slate-400 font-medium">4.5</span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <Tabs defaultValue="search" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="search">By Medicine Name</TabsTrigger>
-            <TabsTrigger value="camera">Camera Scan</TabsTrigger>
-            <TabsTrigger value="upload">Upload Image</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="search" className="space-y-6">
-            {/* Text Search with Suggestions */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Search className="h-5 w-5 mr-2" />
-                  Search Medicines
-                </CardTitle>
-                <CardDescription>
-                  Enter medicine name, brand name, or generic name to search our comprehensive database
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="relative" ref={suggestionsRef}>
-                  <div className="flex space-x-2">
-                    <Input
-                      placeholder="Enter medicine name (e.g., Paracetamol, Crocin, Dolo 650)"
-                      value={searchQuery}
-                      onChange={(e) => onChangeQuery(e.target.value)}
-                      className="flex-1"
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault()
-                          handleSearch()
-                          setSuggestions([])
-                        }
-                      }}
-                    />
-                    <Button onClick={() => handleSearch()} disabled={isSearching || !searchQuery.trim()}>
-                      {isSearching ? (
-                        <>
-                          <Search className="h-4 w-4 mr-2 animate-spin" />
-                          Searching...
-                        </>
-                      ) : (
-                        <>
-                          <Search className="h-4 w-4 mr-2" />
-                          Search
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                  {suggestions.length > 0 && (
-                    <div className="absolute z-10 mt-2 w-full rounded-md border bg-white shadow">
-                      {suggestions.map((s) => (
-                        <button
-                          key={s}
-                          type="button"
-                          className="w-full text-left px-3 py-2 hover:bg-blue-50 text-sm"
-                          onClick={() => pickSuggestion(s)}
-                        >
-                          {s}
-                        </button>
+              <div className="p-6 sm:p-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-5">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {[
+                        { label: "Brand", value: selectedMedicine.brand },
+                        { label: "Strength", value: selectedMedicine.strength },
+                        { label: "Form", value: selectedMedicine.form },
+                        { label: "Manufacturer", value: selectedMedicine.manufacturer },
+                      ].map(item => (
+                        <div key={item.label} className="bg-slate-50 rounded-xl p-3 border border-slate-100/80">
+                          <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">{item.label}</p>
+                          <p className="text-[13px] font-semibold text-slate-700">{item.value}</p>
+                        </div>
                       ))}
                     </div>
-                  )}
-                </div>
-
-                {/* Popular Searches */}
-                <div>
-                  <p className="text-sm text-gray-600 mb-2">Popular searches:</p>
-                  <div className="flex flex-wrap gap-2">
-                    {[
-                      "Paracetamol",
-                      "Crocin",
-                      "Dolo 650",
-                      "Ibuprofen",
-                      "Azithromycin",
-                      "Omeprazole",
-                      "Cetirizine",
-                      "Metformin",
-                      "Amlodipine",
-                    ].map((medicine) => (
-                      <Badge
-                        key={medicine}
-                        variant="outline"
-                        className="cursor-pointer hover:bg-blue-50"
-                        onClick={() => pickSuggestion(medicine)}
-                      >
-                        {medicine}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Search Results */}
-            {searchResults.length > 0 && selectedMedicine && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>{selectedMedicine.name}</CardTitle>
-                  <CardDescription>{selectedMedicine.genericName}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div className="text-sm text-gray-600">
-                          <span className="font-medium text-gray-900">Brand:</span> {selectedMedicine.brand}
-                        </div>
-                        <div className="text-right">
-                          <p className="font-bold text-green-600">₹{selectedMedicine.price}</p>
-                          <div className="flex items-center justify-end space-x-1 mt-1">
-                            <Star className="h-3 w-3 text-yellow-500 fill-current" />
-                            <span className="text-xs text-gray-600">4.5</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        <span className="font-medium text-gray-900">Strength:</span> {selectedMedicine.strength}
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        <span className="font-medium text-gray-900">Form:</span> {selectedMedicine.form}
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        <span className="font-medium text-gray-900">Manufacturer:</span> {selectedMedicine.manufacturer}
-                      </div>
-
-                      <div>
-                        <h5 className="font-semibold text-gray-900 mb-2">Uses & Indications</h5>
-                        <p className="text-gray-600 text-sm mb-2">{selectedMedicine.description}</p>
-                        <div className="flex flex-wrap gap-2">
-                          {selectedMedicine.uses.map((use, index) => (
-                            <Badge key={index} variant="outline" className="bg-blue-50 text-blue-800">
-                              {use}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-4">
-                      <div>
-                        <h5 className="font-semibold text-gray-900 mb-2">Dosage</h5>
-                        <p className="text-gray-600 text-sm">{selectedMedicine.dosage}</p>
-                      </div>
-                      <div>
-                        <h5 className="font-semibold text-gray-900 mb-2">Side Effects</h5>
-                        <ul className="text-gray-600 text-sm space-y-1">
-                          {selectedMedicine.sideEffects.map((effect, index) => (
-                            <li key={index}>• {effect}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <h5 className="font-semibold text-gray-900 mb-2">Precautions</h5>
-                        <ul className="text-gray-600 text-sm space-y-1">
-                          {selectedMedicine.precautions.map((precaution, index) => (
-                            <li key={index}>• {precaution}</li>
-                          ))}
-                        </ul>
+                    <div>
+                      <h5 className="text-[12px] font-bold text-slate-400 uppercase tracking-widest mb-2">Uses & Indications</h5>
+                      <p className="text-[13px] text-slate-500 leading-relaxed mb-3">{selectedMedicine.description}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {selectedMedicine.uses.map((use, i) => (
+                          <span key={i} className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 text-[11px] font-semibold border border-indigo-100">{use}</span>
+                        ))}
                       </div>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {searchQuery && searchResults.length === 0 && !isSearching && (
-              <Card>
-                <CardContent className="p-8 text-center">
-                  <Pill className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">No medicines found</h3>
-                  <p className="text-gray-600 mb-4">
-                    We couldn’t find “{searchQuery}”. Try a different name or check the spelling.
-                  </p>
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
-
-          {/* Camera tab: side-by-side Static Upload and Live Scan (desktop), stacked on mobile */}
-          <TabsContent value="camera" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Static Camera Scan (Upload) */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Upload className="h-5 w-5 mr-2" />
-                    Static Camera Scan (Upload)
-                  </CardTitle>
-                  <CardDescription>
-                    Upload a clear photo of the medicine label/strip; we’ll identify it.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-                    <Upload className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-600 mb-4">Drag and drop an image here, or click to select a file</p>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileUploadInCameraTab}
-                      className="hidden"
-                      id="camera-upload"
-                    />
-                    <label htmlFor="camera-upload">
-                      <Button className="cursor-pointer">
-                        <Upload className="h-4 w-4 mr-2" />
-                        Choose Image
-                      </Button>
-                    </label>
-                    <p className="text-xs text-gray-500 mt-2">JPG, PNG, HEIC up to 10MB</p>
-
-                    {isSearching && (
-                      <div className="mt-4 text-center">
-                        <div className="inline-flex items-center space-x-2 text-blue-600">
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-                          <span>Analyzing image...</span>
-                        </div>
-                      </div>
-                    )}
+                  <div className="space-y-5">
+                    <div>
+                      <h5 className="text-[12px] font-bold text-slate-400 uppercase tracking-widest mb-2">Dosage</h5>
+                      <div className="bg-indigo-50/60 border border-indigo-100 rounded-xl p-3.5"><p className="text-[13px] text-indigo-700 font-medium">{selectedMedicine.dosage}</p></div>
+                    </div>
+                    <div>
+                      <h5 className="text-[12px] font-bold text-slate-400 uppercase tracking-widest mb-2">Side Effects</h5>
+                      <ul className="space-y-1.5">{selectedMedicine.sideEffects.map((e, i) => (
+                        <li key={i} className="flex items-start gap-2 text-[13px] text-slate-500"><span className="text-amber-400 mt-1 leading-none">•</span>{e}</li>
+                      ))}</ul>
+                    </div>
+                    <div>
+                      <h5 className="text-[12px] font-bold text-slate-400 uppercase tracking-widest mb-2">Precautions</h5>
+                      <ul className="space-y-1.5">{selectedMedicine.precautions.map((p, i) => (
+                        <li key={i} className="flex items-start gap-2 text-[13px] text-slate-500"><AlertTriangle className="h-3.5 w-3.5 text-amber-400 flex-shrink-0 mt-0.5" />{p}</li>
+                      ))}</ul>
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
-
-              {/* Live Camera Scan */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Camera className="h-5 w-5 mr-2" />
-                    Live Camera Scan
-                  </CardTitle>
-                  <CardDescription>
-                    Automatically detects text, barcodes, and QR codes without manual capture.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-center py-4">
-                    <Button className="bg-green-600 hover:bg-green-700" onClick={() => setShowLiveScanner(true)}>
-                      <Activity className="h-4 w-4 mr-2" />
-                      Start Live Scanner
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
+            </motion.div>
+          )}
+          {searchQuery && !searchResults.length && !isSearching && (
+            <div className="card-elevated p-12 text-center">
+              <div className="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4"><Pill className="h-6 w-6 text-slate-300" /></div>
+              <h3 className="text-lg font-bold text-slate-800 mb-1">No medicines found</h3>
+              <p className="text-[13px] text-slate-400">Try a different name or check the spelling.</p>
             </div>
-          </TabsContent>
+          )}
+        </TabsContent>
 
-          <TabsContent value="upload" className="space-y-6">
-            {/* Dedicated Upload (kept for users who look here) */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Upload className="h-5 w-5 mr-2" />
-                  Upload Medicine Image
-                </CardTitle>
-                <CardDescription>
-                  Upload an image of medicine packaging, prescription, or strip for analysis
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-                  <Upload className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-600 mb-4">Drag and drop an image here, or click to select a file</p>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileUploadInCameraTab}
-                    className="hidden"
-                    id="file-upload"
-                  />
-                  <label htmlFor="file-upload">
-                    <Button className="cursor-pointer">
-                      <Upload className="h-4 w-4 mr-2" />
-                      Choose Image
-                    </Button>
-                  </label>
-                  <p className="text-xs text-gray-500 mt-2">Supports JPG, PNG, HEIC up to 10MB</p>
+        <TabsContent value="camera" className="space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="card-elevated p-6">
+              <div className="flex items-center gap-2.5 mb-4">
+                <div className="icon-glow-blue rounded-xl p-2"><Upload className="h-4 w-4 text-blue-500" /></div>
+                <div><h4 className="font-bold text-slate-800 text-[14px]">Upload Image</h4><p className="text-[12px] text-slate-400">Photo of medicine label/strip</p></div>
+              </div>
+              <div className="border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center hover:border-indigo-300 transition-colors">
+                <Upload className="h-10 w-10 text-slate-200 mx-auto mb-3" />
+                <p className="text-[13px] text-slate-400 mb-3">Drag & drop or click</p>
+                <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" id="camera-upload" />
+                <label htmlFor="camera-upload"><span className="gradient-btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-[12px] font-semibold cursor-pointer">Choose File</span></label>
+              </div>
+            </div>
+            <div className="card-elevated p-6">
+              <div className="flex items-center gap-2.5 mb-4">
+                <div className="icon-glow-emerald rounded-xl p-2"><Camera className="h-4 w-4 text-emerald-500" /></div>
+                <div><h4 className="font-bold text-slate-800 text-[14px]">Live Camera</h4><p className="text-[12px] text-slate-400">Auto-detect text & barcodes</p></div>
+              </div>
+              <div className="text-center py-8">
+                <button onClick={() => setShowLiveScanner(true)} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-semibold text-[13px] shadow-lg shadow-emerald-500/20 hover:shadow-xl hover:-translate-y-px transition-all cursor-pointer">
+                  <Activity className="h-4 w-4" />Start Scanner
+                </button>
+              </div>
+            </div>
+          </div>
+        </TabsContent>
 
-                  {isSearching && (
-                    <div className="mt-4 text-center">
-                      <div className="inline-flex items-center space-x-2 text-blue-600">
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-                        <span>Processing image...</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+        <TabsContent value="upload" className="space-y-5">
+          <div className="card-elevated p-8">
+            <div className="flex items-center gap-2.5 mb-5">
+              <div className="icon-glow-blue rounded-xl p-2"><Upload className="h-4 w-4 text-blue-500" /></div>
+              <h3 className="font-bold text-slate-900 text-[15px]">Upload Medicine Image</h3>
+            </div>
+            <div className="border-2 border-dashed border-slate-200 rounded-2xl p-12 text-center hover:border-indigo-300 transition-colors">
+              <Upload className="h-12 w-12 text-slate-200 mx-auto mb-4" />
+              <p className="text-slate-400 text-[14px] mb-4">Drag & drop or click to select</p>
+              <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" id="file-upload" />
+              <label htmlFor="file-upload"><span className="gradient-btn-primary inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-white text-[13px] font-semibold cursor-pointer">Choose Image</span></label>
+              <p className="text-[12px] text-slate-300 mt-3">JPG, PNG, HEIC up to 10MB</p>
+              {isSearching && <div className="mt-4 inline-flex items-center gap-2 text-indigo-500"><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-indigo-500" /><span className="text-[13px] font-medium">Processing...</span></div>}
+            </div>
+          </div>
+        </TabsContent>
+      </Tabs>
 
-        {/* Live Scanner Modal (auto-detect) */}
-        {showLiveScanner && (
-          <LiveCameraScanner
-            onMedicineFound={(m) => {
-              setSelectedMedicine(m)
-              setSearchResults(m ? [m] : [])
-              setShowLiveScanner(false)
-            }}
-            onClose={() => setShowLiveScanner(false)}
-            autoStart
-          />
-        )}
-      </div>
+      {showLiveScanner && (
+        <LiveCameraScanner onMedicineFound={m => { setSelectedMedicine(m); setSearchResults(m ? [m] : []); setShowLiveScanner(false) }} onClose={() => setShowLiveScanner(false)} autoStart />
+      )}
     </div>
   )
 }

@@ -19,7 +19,8 @@ db = SQLAlchemy(app)
 CORS(app)
 
 # OpenAI configuration (you'll need to set your API key)
-openai.api_key = os.getenv('OPENAI_API_KEY', 'your-openai-api-key')
+from openai import OpenAI
+client = OpenAI(api_key=os.getenv('OPENAI_API_KEY', 'your-openai-api-key'))
 
 # Database Models
 class User(db.Model):
@@ -479,7 +480,7 @@ Remember: You are providing information, not diagnosing or replacing professiona
             # Add current message
             messages.append({"role": "user", "content": user_message})
             
-            response = openai.ChatCompletion.create(
+            response = client.chat.completions.create(
                 model="gpt-3.5-turbo",
                 messages=messages,
                 max_tokens=500,
