@@ -3,8 +3,8 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { motion } from "framer-motion"
-import { Stethoscope } from 'lucide-react'
+import { motion, AnimatePresence } from "framer-motion"
+import { Stethoscope, Menu, X } from 'lucide-react'
 import { cn } from "@/lib/utils"
 
 const navItems = [
@@ -16,21 +16,24 @@ const navItems = [
 export function Navbar() {
   const pathname = usePathname()
   const [hoveredIndex, setHoveredIndex] = React.useState<number | null>(null)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false)
 
   return (
     <motion.header
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ type: "spring", stiffness: 100, damping: 20 }}
-      className="sticky top-0 z-40 bg-white/80 backdrop-blur-sm"
+      className="sticky top-0 z-40 bg-white/80 backdrop-blur-sm border-b border-transparent md:border-[#ececec]/50"
     >
-      <div className="max-w-[1200px] mx-auto px-6 py-4">
+      <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-4">
         <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center space-x-2">
-            <Stethoscope className="h-7 w-7 text-[#17191c]" />
-            <h1 className="text-xl font-normal font-serif text-[#17191c] tracking-tight">AI Doctor Assistance</h1>
+          <Link href="/" className="flex items-center space-x-2 shrink-0">
+            <Stethoscope className="h-6 w-6 md:h-7 md:w-7 text-[#17191c]" />
+            <h1 className="text-[17px] md:text-xl font-normal font-serif text-[#17191c] tracking-tight truncate">AI Doctor Assistance</h1>
           </Link>
-          <nav className="flex items-center space-x-2" onMouseLeave={() => setHoveredIndex(null)}>
+
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex items-center space-x-2" onMouseLeave={() => setHoveredIndex(null)}>
             {navItems.map((item, index) => {
               const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
               const isHovered = hoveredIndex === index
@@ -56,12 +59,48 @@ export function Navbar() {
                 </Link>
               )
             })}
-            <div className="pl-4">
-              {/* Removed Get Started button as requested */}
-            </div>
           </nav>
+
+          {/* Mobile Menu Toggle */}
+          <button 
+            className="md:hidden p-2 -mr-2 text-[#17191c] focus:outline-none"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Nav Dropdown */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="md:hidden overflow-hidden bg-white border-t border-[#ececec] shadow-lg absolute w-full"
+          >
+            <div className="px-4 py-4 space-y-2 flex flex-col">
+              {navItems.map((item) => {
+                const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
+                return (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={cn(
+                      "text-[16px] px-4 py-3 rounded-xl transition-colors font-medium",
+                      isActive ? "bg-[#17191c] text-white" : "text-[#17191c] hover:bg-[#f2f2f3]"
+                    )}
+                  >
+                    {item.name}
+                  </Link>
+                )
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.header>
   )
 }

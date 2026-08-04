@@ -101,7 +101,7 @@ export default function Home() {
                 <span className="text-sm font-medium">🚨 Emergency: 102 / 108</span>
               </motion.div>
               
-              <motion.h2 variants={fadeIn} className="text-[44px] md:text-[64px] leading-tight font-normal font-serif text-[#17191c] tracking-[-0.66px]">
+              <motion.h2 variants={fadeIn} className="text-[36px] sm:text-[44px] md:text-[64px] leading-tight font-normal font-serif text-[#17191c] tracking-[-0.66px]">
                 Your Health, Intelligently Guided
               </motion.h2>
               
@@ -111,15 +111,16 @@ export default function Home() {
                 and helps you find the right specialists.
               </motion.p>
               
-              <motion.div variants={fadeIn} className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-                <Link href="/symptoms">
+              <motion.div variants={fadeIn} className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 w-full sm:w-auto">
+                <Link href="/symptoms" className="w-full sm:w-auto">
                   <AnimatedGenerateButton 
                     text="Talk to AI Doctor" 
                     loadingText="Talk to AI Doctor"
+                    className="!w-full sm:!w-auto"
                   />
                 </Link>
-                <Link href="/medicines">
-                  <button className="border border-[#17191c] bg-white/50 backdrop-blur-md text-[#17191c] text-[17px] px-8 py-3.5 rounded-full hover:bg-white transition-all flex items-center gap-2 w-full sm:w-auto justify-center">
+                <Link href="/medicines" className="w-full sm:w-auto">
+                  <button className="border border-[#17191c] bg-white/50 backdrop-blur-md text-[#17191c] text-[17px] px-8 py-3.5 rounded-full hover:bg-white transition-all flex items-center gap-2 w-full justify-center">
                     Search Medicines <Search className="w-4 h-4" />
                   </button>
                 </Link>
@@ -136,7 +137,7 @@ export default function Home() {
               whileInView="visible"
               viewport={{ once: true }}
               variants={staggerContainer}
-              className="grid grid-cols-2 md:grid-cols-4 gap-4"
+              className="grid grid-cols-2 lg:grid-cols-4 gap-4"
             >
               {[
                 { label: 'Medicines', value: '400+', icon: Pill },
@@ -146,8 +147,8 @@ export default function Home() {
               ].map((stat, i) => (
                 <motion.div key={i} variants={fadeIn} className="bg-[#f2f2f3] rounded-2xl p-6 flex flex-col items-center text-center">
                   <stat.icon className="w-6 h-6 text-[#17191c] mb-3 opacity-80" />
-                  <div className="text-2xl font-serif text-[#17191c] mb-1">{stat.value}</div>
-                  <div className="text-sm text-[#777b86]">{stat.label}</div>
+                  <div className="text-xl md:text-2xl font-serif text-[#17191c] mb-1">{stat.value}</div>
+                  <div className="text-xs sm:text-sm text-[#777b86]">{stat.label}</div>
                 </motion.div>
               ))}
             </motion.div>
