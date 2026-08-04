@@ -1,5 +1,5 @@
 # 🩺 AI Doctor Assistance Platform
-
+visit: https://ai-doctor-assistance-s2ac-chqrddh5m.vercel.app/
 A comprehensive healthcare platform built with Next.js, featuring AI-powered symptom analysis, live medicine scanning, and location-based doctor recommendations optimized for the Indian healthcare system.
 
 ## ✨ Key Features
@@ -154,7 +154,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 **Ashish Chandra Acharjee**
 - 🔗 LinkedIn: [linkedin.com/in/ashish-chandra-acharjee](https://www.linkedin.com/in/ashish-chandra-acharjee)
 - 📧 Email: ashishchandraacharjee@gmail.com
-- 🌐 Portfolio: [will be uploaded soon]
+- 🌐 Portfolio: https://portfolio-updated-rho-three.vercel.app/
 
 ## 🙏 Acknowledgments
 
