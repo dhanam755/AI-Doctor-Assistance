@@ -1,226 +1,345 @@
-"use client"
+'use client';
 
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Stethoscope, Pill, Users, Brain, ArrowRight, Shield, Heart, Activity, Sparkles, Linkedin, Github, ChevronRight } from "lucide-react"
-import { motion, useInView } from "framer-motion"
-import { useRef } from "react"
+import { motion } from 'framer-motion';
+import Link from 'next/link';
+import {
+  Stethoscope,
+  Brain,
+  Pill,
+  Activity,
+  Search,
+  MessageSquare,
+  User,
+  ArrowRight,
+  ShieldCheck,
+  Clock,
+  Zap,
+  Github,
+  Linkedin
+} from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { VantaCellsBg } from '@/components/ui/vanta-cells-bg';
+import { TextType } from '@/components/ui/text-type';
+import { Navbar } from '@/components/navbar';
+import BorderGlow from '@/components/ui/border-glow';
+import { AnimatedGenerateButton } from '@/components/ui/animated-generate-button';
+import "./homepage-loader.css";
 
-const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 24 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.6, delay, ease: [0.25, 0.4, 0.25, 1] } },
-})
+const fadeIn = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } }
+};
 
-const features = [
-  {
-    icon: Stethoscope,
-    title: "AI Symptom Checker",
-    desc: "Describe symptoms in natural language and receive AI-powered health insights with possible conditions, severity levels, and personalized next steps.",
-    href: "/symptoms?tab=analysis&chat=1",
-    iconClass: "icon-glow-indigo",
-    iconColor: "text-indigo-500",
-    tag: "Most Popular",
-  },
-  {
-    icon: Pill,
-    title: "Medicine Database",
-    desc: "Search 1000+ medicines with detailed dosage, side effects, drug interactions, and real INR pricing. Scan medicine strips with your camera.",
-    href: "/medicines",
-    iconClass: "icon-glow-emerald",
-    iconColor: "text-emerald-500",
-    tag: "1000+ Medicines",
-  },
-  {
-    icon: Users,
-    title: "Find Doctors",
-    desc: "Browse 25+ verified specialists across Kolkata. View ratings, consultation fees, availability, and connect directly via phone.",
-    href: "/doctors",
-    iconClass: "icon-glow-violet",
-    iconColor: "text-violet-500",
-    tag: "Verified Profiles",
-  },
-]
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1
+    }
+  }
+};
 
-const stats = [
-  { value: "25+", label: "Verified Doctors", icon: Users, iconClass: "icon-glow-blue", iconColor: "text-blue-500" },
-  { value: "1000+", label: "Medicines", icon: Pill, iconClass: "icon-glow-emerald", iconColor: "text-emerald-500" },
-  { value: "AI", label: "Powered Analysis", icon: Brain, iconClass: "icon-glow-indigo", iconColor: "text-indigo-500" },
-  { value: "24/7", label: "Emergency Help", icon: Shield, iconClass: "icon-glow-rose", iconColor: "text-rose-500" },
-]
+export default function Home() {
+  const [isPageLoading, setIsPageLoading] = useState(true);
+  
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsPageLoading(false);
+    }, 2500); // 2.5 seconds for the typing animation
+    return () => clearTimeout(timer);
+  }, []);
 
-function AnimatedSection({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-60px" })
+  if (isPageLoading) {
+    return (
+      <div className="min-h-screen bg-white flex flex-col items-center justify-center">
+        <div className="nawsome-page-loader-container mb-16">
+          <div className="loader-nawsome-page"></div>
+          <div className="loader-nawsome-page"></div>
+          <div className="loader-nawsome-page"></div>
+        </div>
+        <div className="text-center text-[20px] text-[#17191c] font-medium font-serif h-[40px]">
+          <TextType 
+            text={[
+              "Analyzing health symptoms...", 
+              "Searching medicine database...", 
+              "Preparing AI Doctor..."
+            ]}
+            typingSpeed={40}
+            pauseDuration={1200}
+            deletingSpeed={20}
+            showCursor={true}
+            cursorCharacter="_"
+            textColors={["#17191c"]}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div ref={ref} className={className}>
-      <motion.div
-        initial={{ opacity: 0, y: 32 }}
-        animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 32 }}
-        transition={{ duration: 0.7, ease: [0.25, 0.4, 0.25, 1] }}
-      >
-        {children}
-      </motion.div>
-    </div>
-  )
-}
+    <div className="min-h-screen bg-transparent text-[#17191c] font-sans selection:bg-[#fbe1d1] selection:text-[#17191c] overflow-hidden relative">
+      <VantaCellsBg />
 
-export default function HomePage() {
-  return (
-    <div className="relative overflow-hidden">
-      {/* ========== HERO ========== */}
-      <section className="relative gradient-hero">
-        {/* Animated decorative blobs */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[600px] pointer-events-none -z-0">
-          <div className="absolute top-12 left-0 w-[340px] h-[340px] bg-indigo-200/30 rounded-full blur-[80px] animate-blob" />
-          <div className="absolute top-32 right-0 w-[280px] h-[280px] bg-cyan-200/25 rounded-full blur-[80px] animate-blob" style={{ animationDelay: "-3s" }} />
-          <div className="absolute bottom-0 left-1/4 w-[220px] h-[220px] bg-emerald-200/20 rounded-full blur-[60px] animate-blob" style={{ animationDelay: "-5s" }} />
-        </div>
+      <Navbar />
 
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-20 sm:pt-28 pb-8 sm:pb-12 text-center">
-          <motion.div {...fadeUp(0)}>
-            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-[13px] font-semibold mb-8">
-              <Sparkles className="h-3.5 w-3.5" />
-              AI-Powered Healthcare for India
-            </span>
-          </motion.div>
-
-          <motion.h1
-            {...fadeUp(0.1)}
-            className="text-[2.75rem] sm:text-[3.5rem] lg:text-[4.25rem] font-extrabold leading-[1.08] tracking-tight text-slate-900 mb-6"
-          >
-            Your Intelligent
-            <br />
-            <span className="gradient-text-heal">Healthcare</span> Companion
-          </motion.h1>
-
-          <motion.p
-            {...fadeUp(0.2)}
-            className="text-lg sm:text-xl text-slate-500 max-w-2xl mx-auto mb-10 leading-relaxed font-medium"
-          >
-            Get instant medical guidance, analyze symptoms with AI,<br className="hidden sm:block" />
-            discover medicines, and connect with qualified doctors.
-          </motion.p>
-
-          <motion.div {...fadeUp(0.3)} className="flex items-center justify-center gap-3 flex-wrap">
-            <Link href="/symptoms?tab=analysis&chat=1">
-              <button className="gradient-btn-primary inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl text-white font-semibold text-[15px] transition-all duration-300 cursor-pointer">
-                <Stethoscope className="h-[18px] w-[18px]" />
-                Check Symptoms
-                <ArrowRight className="h-4 w-4 ml-0.5" />
-              </button>
-            </Link>
-            <Link href="/doctors">
-              <button className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-white text-slate-700 font-semibold text-[15px] border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300 hover:-translate-y-px transition-all duration-300 cursor-pointer">
-                <Users className="h-[18px] w-[18px]" />
-                Find Doctors
-              </button>
-            </Link>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ========== STATS ========== */}
-      <section className="relative -mt-2 z-10">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <AnimatedSection>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {stats.map((stat, i) => (
-                <div key={i} className="card-elevated p-5 sm:p-6 text-center group cursor-default">
-                  <div className={`w-11 h-11 ${stat.iconClass} rounded-2xl flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-300`}>
-                    <stat.icon className={`h-[18px] w-[18px] ${stat.iconColor}`} />
-                  </div>
-                  <div className="text-2xl sm:text-[28px] font-extrabold text-slate-900 mb-0.5 tracking-tight">
-                    {stat.value}
-                  </div>
-                  <div className="text-[13px] text-slate-400 font-medium">{stat.label}</div>
-                </div>
-              ))}
-            </div>
-          </AnimatedSection>
-        </div>
-      </section>
-
-      {/* ========== FEATURES ========== */}
-      <section className="py-20 sm:py-28">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <AnimatedSection className="text-center mb-14">
-            <p className="text-[13px] font-semibold text-indigo-500 uppercase tracking-widest mb-3">Features</p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
-              How Can We Help?
-            </h2>
-            <p className="text-slate-400 max-w-lg mx-auto font-medium">
-              Choose a feature below to get started with your healthcare journey
-            </p>
-          </AnimatedSection>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {features.map((f, i) => (
-              <AnimatedSection key={f.title}>
-                <Link href={f.href} className="block h-full">
-                  <div className="card-interactive p-7 sm:p-8 h-full flex flex-col group">
-                    <div className="flex items-center justify-between mb-5">
-                      <div className={`w-12 h-12 ${f.iconClass} rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
-                        <f.icon className={`h-[22px] w-[22px] ${f.iconColor}`} />
-                      </div>
-                      <span className="text-[11px] font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-lg uppercase tracking-wider">
-                        {f.tag}
-                      </span>
-                    </div>
-                    <h3 className="text-lg font-bold text-slate-900 mb-2 group-hover:text-indigo-600 transition-colors duration-300">
-                      {f.title}
-                    </h3>
-                    <p className="text-[14px] text-slate-400 leading-relaxed flex-1 mb-4">
-                      {f.desc}
-                    </p>
-                    <div className="flex items-center text-indigo-500 font-semibold text-[13px] group-hover:gap-2 transition-all duration-300">
-                      Get Started
-                      <ChevronRight className="h-4 w-4 ml-0.5 group-hover:translate-x-0.5 transition-transform" />
-                    </div>
-                  </div>
+      <main>
+        {/* Hero Section */}
+        <section className="relative pt-32 pb-20 px-6">
+          <div className="max-w-[1200px] mx-auto text-center">
+            <motion.div
+              initial="hidden"
+              animate="visible"
+              variants={staggerContainer}
+              className="max-w-3xl mx-auto space-y-8"
+            >
+              <motion.div variants={fadeIn} className="inline-flex items-center space-x-2 bg-[#fbe1d1]/50 px-4 py-2 rounded-full">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                </span>
+                <span className="text-sm font-medium">🚨 Emergency: 102 / 108</span>
+              </motion.div>
+              
+              <motion.h2 variants={fadeIn} className="text-[44px] md:text-[64px] leading-tight font-normal font-serif text-[#17191c] tracking-[-0.66px]">
+                Your Health, Intelligently Guided
+              </motion.h2>
+              
+              <motion.p variants={fadeIn} className="text-[17px] text-[#777b86] max-w-2xl mx-auto leading-relaxed">
+                Experience the next generation of healthcare assistance. 
+                Our AI-powered platform provides symptom analysis, medicine information, 
+                and helps you find the right specialists.
+              </motion.p>
+              
+              <motion.div variants={fadeIn} className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+                <Link href="/symptoms">
+                  <AnimatedGenerateButton 
+                    text="Talk to AI Doctor" 
+                    loadingText="Talk to AI Doctor"
+                  />
                 </Link>
-              </AnimatedSection>
-            ))}
+                <Link href="/medicines">
+                  <button className="border border-[#17191c] bg-white/50 backdrop-blur-md text-[#17191c] text-[17px] px-8 py-3.5 rounded-full hover:bg-white transition-all flex items-center gap-2 w-full sm:w-auto justify-center">
+                    Search Medicines <Search className="w-4 h-4" />
+                  </button>
+                </Link>
+              </motion.div>
+            </motion.div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ========== ABOUT ========== */}
-      <section className="pb-20 sm:pb-28">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6">
-          <AnimatedSection>
-            <div className="text-center mb-10">
-              <p className="text-[13px] font-semibold text-indigo-500 uppercase tracking-widest mb-3">About</p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                The Developer
+        {/* Stats Section */}
+        <section className="py-12 px-6">
+          <div className="max-w-[1200px] mx-auto">
+            <motion.div 
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={staggerContainer}
+              className="grid grid-cols-2 md:grid-cols-4 gap-4"
+            >
+              {[
+                { label: 'Medicines', value: '400+', icon: Pill },
+                { label: 'Specialties', value: '17+', icon: User },
+                { label: 'OCR Scanning', value: 'Supported', icon: Zap },
+                { label: 'Available', value: '24/7', icon: Clock }
+              ].map((stat, i) => (
+                <motion.div key={i} variants={fadeIn} className="bg-[#f2f2f3] rounded-2xl p-6 flex flex-col items-center text-center">
+                  <stat.icon className="w-6 h-6 text-[#17191c] mb-3 opacity-80" />
+                  <div className="text-2xl font-serif text-[#17191c] mb-1">{stat.value}</div>
+                  <div className="text-sm text-[#777b86]">{stat.label}</div>
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Features Section */}
+        <section className="py-20 px-6">
+          <div className="max-w-[1200px] mx-auto">
+            <div className="text-center mb-16">
+              <h2 className="text-[32px] md:text-[44px] font-normal font-serif text-[#17191c] tracking-tight mb-4">
+                Comprehensive Care Platform
+              </h2>
+              <p className="text-[17px] text-[#777b86]">Everything you need to manage your health intelligently.</p>
+            </div>
+            
+            <motion.div 
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={staggerContainer}
+              className="grid md:grid-cols-3 gap-6"
+            >
+              {[
+                {
+                  title: 'AI Symptom Analysis',
+                  desc: 'Describe how you feel, and our AI will provide potential causes and recommendations instantly.',
+                  icon: Brain,
+                  link: '/symptoms'
+                },
+                {
+                  title: 'Medicine Database',
+                  desc: 'Search our extensive database of medicines. View uses, side effects, and substitutes.',
+                  icon: Pill,
+                  link: '/medicines'
+                },
+                {
+                  title: 'Doctor Finder',
+                  desc: 'Find the right specialist for your specific symptoms or condition in your area.',
+                  icon: Stethoscope,
+                  link: '/doctors'
+                }
+              ].map((feature, i) => (
+                <motion.div key={i} variants={fadeIn} className="h-full">
+                  <BorderGlow borderRadius={24} className="h-full group">
+                    <div className="bg-[#f2f2f3] dark:bg-zinc-900 rounded-2xl p-8 transition-colors h-full flex flex-col">
+                      <div className="w-12 h-12 bg-[#fbe1d1] rounded-xl flex items-center justify-center mb-6">
+                        <feature.icon className="w-6 h-6 text-[#17191c]" />
+                      </div>
+                      <h3 className="text-xl font-serif text-[#17191c] dark:text-white mb-3">{feature.title}</h3>
+                      <p className="text-[#777b86] leading-relaxed mb-6 flex-grow">{feature.desc}</p>
+                      <Link href={feature.link} className="inline-flex items-center text-[#17191c] dark:text-white font-medium group-hover:underline mt-auto">
+                        Learn more <ArrowRight className="w-4 h-4 ml-1 transition-transform group-hover:translate-x-1" />
+                      </Link>
+                    </div>
+                  </BorderGlow>
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
+        </section>
+
+        {/* How It Works Section */}
+        <section className="py-20 px-6 bg-[#f2f2f3]/50">
+          <div className="max-w-[1200px] mx-auto">
+            <div className="text-center mb-16">
+              <h2 className="text-[32px] md:text-[44px] font-normal font-serif text-[#17191c] tracking-tight mb-4">
+                How It Works
               </h2>
             </div>
+            
+            <motion.div 
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={staggerContainer}
+              className="grid md:grid-cols-3 gap-8 relative"
+            >
+              <div className="hidden md:block absolute top-1/2 left-0 w-full h-[1px] bg-[#ececec] -translate-y-1/2 z-0"></div>
+              
+              {[
+                { step: '1', title: 'Describe', desc: 'Tell the AI about your symptoms or medical query in plain language.' },
+                { step: '2', title: 'Analyze', desc: 'The system processes your input using advanced medical knowledge.' },
+                { step: '3', title: 'Act', desc: 'Receive insights, medicine info, or specialist recommendations.' }
+              ].map((step, i) => (
+                <motion.div key={i} variants={fadeIn} className="relative z-10 bg-white rounded-2xl p-8 border border-[#ececec] shadow-sm">
+                  <div className="w-10 h-10 bg-[#17191c] text-white rounded-full flex items-center justify-center font-serif text-lg mb-6">
+                    {step.step}
+                  </div>
+                  <h3 className="text-xl font-serif text-[#17191c] mb-2">{step.title}</h3>
+                  <p className="text-[#777b86]">{step.desc}</p>
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
+        </section>
 
-            <div className="card-elevated p-8 sm:p-10 text-center">
-              <div className="w-20 h-20 bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-500 rounded-[22px] flex items-center justify-center mx-auto mb-5 shadow-lg shadow-indigo-500/20 animate-float">
-                <span className="text-[22px] font-extrabold text-white">AA</span>
+        {/* AI Chat CTA Section */}
+        <section className="py-20 px-6">
+          <div className="max-w-[1200px] mx-auto">
+            <motion.div 
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="bg-[#f2f2f3] rounded-3xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-12 overflow-hidden relative"
+            >
+              <div className="md:w-1/2 space-y-6 z-10">
+                <h2 className="text-[32px] md:text-[44px] font-normal font-serif text-[#17191c] tracking-tight leading-tight">
+                  Ready for a consultation?
+                </h2>
+                <p className="text-[17px] text-[#777b86] max-w-md">
+                  Start a chat with our AI medical assistant. It's fast, private, and available 24/7 to help you understand your health better.
+                </p>
+                <Link href="/symptoms?tab=analysis&chat=1" className="inline-block pt-4">
+                  <AnimatedGenerateButton 
+                    text="Start Consultation" 
+                    loadingText="Start Consultation"
+                  />
+                </Link>
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-1">Ashish Chandra Acharjee</h3>
-              <p className="text-[13px] text-slate-400 font-medium mb-5">Developer & AI Enthusiast</p>
-              <p className="text-slate-500 leading-relaxed max-w-md mx-auto mb-6 text-[15px]">
-                Passionate developer dedicated to solving real-world problems through AI and technology.
-                AI Doctor Assistance was created to improve healthcare access for everyone.
-              </p>
-              <div className="flex gap-3 justify-center">
-                <a href="https://www.linkedin.com/in/ashish-chandra-acharjee/" target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-[13px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 hover:border-slate-300 hover:shadow-sm hover:-translate-y-px transition-all duration-200"
-                >
-                  <Linkedin className="h-4 w-4" />LinkedIn
+              
+              <div className="md:w-1/2 w-full z-10 relative">
+                <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#ececec] space-y-4">
+                  <div className="flex gap-3">
+                    <div className="w-8 h-8 rounded-full bg-[#f2f2f3] flex items-center justify-center shrink-0">
+                      <User className="w-4 h-4 text-[#777b86]" />
+                    </div>
+                    <div className="bg-[#f2f2f3] rounded-2xl rounded-tl-sm p-3 px-4 text-sm text-[#17191c]">
+                      I've been having a mild headache for two days and feel a bit tired.
+                    </div>
+                  </div>
+                  <div className="flex gap-3 flex-row-reverse">
+                    <div className="w-8 h-8 rounded-full bg-[#fbe1d1] flex items-center justify-center shrink-0">
+                      <Brain className="w-4 h-4 text-[#17191c]" />
+                    </div>
+                    <div className="bg-[#17191c] text-white rounded-2xl rounded-tr-sm p-3 px-4 text-sm">
+                      I understand you're feeling tired with a mild headache. Have you been drinking enough water lately, and getting enough sleep?
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* About / Developer Section */}
+        <section className="py-20 px-6 border-t border-[#ececec]">
+          <div className="max-w-[1200px] mx-auto text-center">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={staggerContainer}
+              className="max-w-2xl mx-auto space-y-6"
+            >
+              <h2 className="text-2xl font-serif text-[#17191c]">Developed by</h2>
+              <h3 className="text-3xl font-serif text-[#17191c]">Ashish Chandra Acharjee</h3>
+              <div className="flex items-center justify-center gap-4 pt-2">
+                <a href="https://github.com/ashishacharjee" target="_blank" rel="noopener noreferrer" className="p-2 bg-[#f2f2f3] rounded-full hover:bg-[#ececec] transition-colors text-[#17191c]">
+                  <Github className="w-5 h-5" />
                 </a>
-                <a href="https://github.com/ashishacharjee" target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-[13px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 hover:border-slate-300 hover:shadow-sm hover:-translate-y-px transition-all duration-200"
-                >
-                  <Github className="h-4 w-4" />GitHub
+                <a href="https://www.linkedin.com/in/ashish-chandra-acharjee/" target="_blank" rel="noopener noreferrer" className="p-2 bg-[#f2f2f3] rounded-full hover:bg-[#ececec] transition-colors text-[#17191c]">
+                  <Linkedin className="w-5 h-5" />
                 </a>
               </div>
+              <div className="flex justify-center pt-6">
+                <p className="text-[#777b86] italic text-lg max-w-md">
+                  "Empowering better health decisions through accessible, intelligent AI guidance—available whenever you need it."
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="py-8 px-6 border-t border-[#ececec] bg-white">
+        <div className="max-w-[1200px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center space-x-2">
+            <Stethoscope className="h-5 w-5 text-[#777b86]" />
+            <span className="text-sm font-serif text-[#777b86]">AI Doctor Assistance © {new Date().getFullYear()}</span>
+          </div>
+          <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8">
+            <div className="text-sm text-[#777b86] flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4" /> Disclaimer: For informational purposes only. Not medical advice.
             </div>
-          </AnimatedSection>
+            <div className="text-sm text-[#777b86]">
+              Emergency: 102 / 108
+            </div>
+          </div>
         </div>
-      </section>
+      </footer>
     </div>
-  )
+  );
 }

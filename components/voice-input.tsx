@@ -12,6 +12,7 @@ interface VoiceInputProps {
 
 export function VoiceInput({ onTranscript, isRecording, onRecordingChange }: VoiceInputProps) {
   const [isSupported, setIsSupported] = useState(true)
+  const [lang, setLang] = useState("en-IN")
   const recognitionRef = useRef<any>(null)
 
   const startRecording = () => {
@@ -25,7 +26,7 @@ export function VoiceInput({ onTranscript, isRecording, onRecordingChange }: Voi
 
     recognition.continuous = true
     recognition.interimResults = true
-    recognition.lang = "en-US"
+    recognition.lang = lang
 
     recognition.onstart = () => {
       onRecordingChange(true)
@@ -82,16 +83,28 @@ export function VoiceInput({ onTranscript, isRecording, onRecordingChange }: Voi
   }
 
   return (
-    <div className="text-center py-8">
+    <div className="text-center py-8 flex flex-col items-center">
+      <div className="mb-6">
+        <select 
+          value={lang} 
+          onChange={(e) => setLang(e.target.value)}
+          disabled={isRecording}
+          className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 outline-none focus:border-blue-500 disabled:opacity-50"
+        >
+          <option value="en-IN">English (India)</option>
+          <option value="hi-IN">Hindi (हिंदी)</option>
+          <option value="bn-IN">Bengali (বাংলা)</option>
+        </select>
+      </div>
       <Button
         onClick={toggleRecording}
         variant={isRecording ? "destructive" : "default"}
         size="lg"
-        className="w-32 h-32 rounded-full"
+        className="w-32 h-32 rounded-full mb-4"
       >
         {isRecording ? <MicOff className="h-8 w-8 animate-pulse" /> : <Mic className="h-8 w-8" />}
       </Button>
-      <p className="mt-4 text-gray-600">{isRecording ? "Recording... Speak now" : "Click to start voice recording"}</p>
+      <p className="text-gray-600 font-medium">{isRecording ? "Listening... Speak now" : "Tap the microphone to speak"}</p>
     </div>
   )
 }

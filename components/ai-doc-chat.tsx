@@ -18,21 +18,77 @@ interface Message {
   timestamp: Date
 }
 
+function parseInline(text: string) {
+  const parts = text.split(/(\*\*.*?\*\*|\*.*?\*)/g)
+  return parts.map((part, index) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>
+    }
+    if (part.startsWith("*") && part.endsWith("*")) {
+      return <em key={index}>{part.slice(1, -1)}</em>
+    }
+    return <span key={index}>{part}</span>
+  })
+}
+
+function renderMarkdown(text: string) {
+  if (!text) return null
+  const lines = text.split("\n")
+  return lines.map((line, i) => {
+    if (line.trim() === "") return <br key={i} />
+    
+    // Headers
+    if (line.startsWith("### ")) {
+      return <h3 key={i} className="text-lg font-bold mt-2 mb-1">{parseInline(line.slice(4))}</h3>
+    }
+    if (line.startsWith("## ")) {
+      return <h2 key={i} className="text-xl font-bold mt-3 mb-2">{parseInline(line.slice(3))}</h2>
+    }
+    if (line.startsWith("# ")) {
+      return <h1 key={i} className="text-2xl font-bold mt-4 mb-2">{parseInline(line.slice(2))}</h1>
+    }
+
+    // Lists
+    if (line.match(/^[-*]\s+/)) {
+      return <li key={i} className="ml-4 list-disc">{parseInline(line.replace(/^[-*]\s+/, ""))}</li>
+    }
+    if (line.match(/^\d+\.\s+/)) {
+      return <li key={i} className="ml-4 list-decimal">{parseInline(line.replace(/^\d+\.\s+/, ""))}</li>
+    }
+
+    // Regular paragraph
+    return <p key={i} className="mb-1">{parseInline(line)}</p>
+  })
+}
+
+function getSuggestedQuestions(content: string) {
+  const lower = content.toLowerCase()
+  if (lower.includes("fever") || lower.includes("temperature")) return ["What foods should I eat during fever?", "How can I prevent this fever from spreading?", "Should I take antibiotics?"]
+  if (lower.includes("headache") || lower.includes("migraine")) return ["Are there any specific exercises to reduce headache?", "Could this be related to my eyesight?", "What triggers should I avoid?"]
+  if (lower.includes("heart") || lower.includes("chest")) return ["What are the warning signs of a heart attack?", "How can I improve my heart health?", "Should I take aspirin?"]
+  if (lower.includes("stomach") || lower.includes("pain") || lower.includes("abdomen")) return ["What foods are safe for upset stomach?", "Could this be food poisoning?", "Is it okay to take antacids?"]
+  if (lower.includes("cold") || lower.includes("cough")) return ["Is it safe to take steam inhalation?", "How long does a viral cough usually last?", "Which cough syrup is best for dry cough?"]
+  if (lower.includes("blood pressure") || lower.includes("bp")) return ["How can I lower my blood pressure naturally?", "What is a normal BP reading?", "Is it okay to eat salt?"]
+  if (lower.includes("sugar") || lower.includes("diabetes")) return ["What are good snacks for diabetics?", "How often should I check my blood sugar?", "What are the signs of low blood sugar?"]
+  
+  // Default suggestions
+  return ["Can you explain more about this?", "What are the common side effects of these medicines?", "Are there any home remedies?"]
+}
+
 export function AIDocChat() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "welcome",
       role: "assistant",
-      content: `Hello! I'm your AI Medical Assistant. I'm here to help you with:
+      content: `👋 Hello! I'm Dr. AI, your virtual medical assistant. I'm here to provide a listening ear and preliminary health guidance.
 
-🩺 **Symptom Analysis** - Describe your symptoms and get preliminary guidance
-💊 **Medicine Information** - Learn about medications and interactions  
-🏥 **Health Guidance** - Get general health advice and recommendations
-🚨 **Emergency Detection** - Identify when you need immediate medical care
+How can I help you feel better today? You can discuss:
+🩺 **Symptoms** - Describe what you're experiencing
+💊 **Medications** - Questions about common Indian medicines or side effects
+🧠 **Mental Health** - Support for anxiety, stress, or sleep issues
+👶 **Child Health** - Guidance for your little ones
 
-**Important:** I provide general health information only. For proper diagnosis and treatment, always consult qualified healthcare professionals.
-
-How can I help you today?`,
+*Please remember: I provide general guidance, not a final medical diagnosis. Always consult a real doctor for treatment.*`,
       timestamp: new Date(),
     },
   ])
@@ -165,20 +221,20 @@ You can also try:
   }
 
   const quickQuestions = [
-    "I have a headache and fever",
-    "What should I do for chest pain?",
-    "Tell me about diabetes symptoms",
-    "How to manage high blood pressure?",
-    "What are the signs of a heart attack?",
-    "I'm feeling dizzy and nauseous",
+    "I've had a high fever (102°F) and body ache for 2 days",
+    "What should I do for severe chest pain and sweating?",
+    "My blood sugar was 250 fasting this morning",
+    "I have a throbbing headache on one side with nausea",
+    "What are safe home remedies for my 3-year-old's cough?",
+    "I'm feeling very anxious and having trouble sleeping",
   ]
 
   return (
     <div className="max-w-4xl mx-auto">
       {/* Emergency Alert */}
-      <Alert className="mb-6 border-red-200 bg-red-50">
+      <Alert className="mb-6 border-[#ececec] bg-[#fafafb]">
         <AlertTriangle className="h-4 w-4 text-red-600" />
-        <AlertDescription className="text-red-800">
+        <AlertDescription className="text-[#17191c]">
           <strong>Medical Emergency?</strong> For life-threatening symptoms, call{" "}
           <Button
             variant="link"
@@ -200,13 +256,13 @@ You can also try:
       </Alert>
 
       <Card className="h-[600px] flex flex-col">
-        <CardHeader className="border-b">
+        <CardHeader className="border-b border-[#ececec]">
           <CardTitle className="flex items-center space-x-2">
-            <div className="p-2 bg-blue-100 rounded-full">
-              <Stethoscope className="h-5 w-5 text-blue-600" />
+            <div className="p-2 bg-[#f2f2f3] rounded-full">
+              <Stethoscope className="h-5 w-5 text-[#17191c]" />
             </div>
             <span>AI Medical Assistant</span>
-            <Badge variant="secondary" className="bg-green-100 text-green-800">
+            <Badge variant="secondary" className="bg-[#f2f2f3] text-[#17191c]">
               Online
             </Badge>
           </CardTitle>
@@ -223,36 +279,55 @@ You can also try:
                     message.role === "user" ? "flex-row-reverse space-x-reverse" : ""
                   }`}
                 >
-                  <div className={`p-2 rounded-full ${message.role === "user" ? "bg-blue-100" : "bg-green-100"}`}>
+                  <div className={`p-2 rounded-full ${message.role === "user" ? "bg-[#f2f2f3]" : "bg-[#fbe1d1]"}`}>
                     {message.role === "user" ? (
-                      <User className="h-4 w-4 text-blue-600" />
+                      <User className="h-4 w-4 text-[#17191c]" />
                     ) : (
-                      <Bot className="h-4 w-4 text-green-600" />
+                      <Bot className="h-4 w-4 text-[#5d2a1a]" />
                     )}
                   </div>
                   <div className={`flex-1 max-w-[80%] ${message.role === "user" ? "text-right" : ""}`}>
                     <div
-                      className={`p-3 rounded-lg ${
-                        message.role === "user" ? "bg-blue-600 text-white ml-auto" : "bg-gray-100 text-gray-900"
+                      className={`p-3 rounded-2xl ${
+                        message.role === "user" ? "bg-[#17191c] text-white ml-auto" : "bg-[#f2f2f3] text-[#17191c]"
                       }`}
                     >
-                      <div className="whitespace-pre-wrap text-sm">{message.content}</div>
+                      <div className="text-sm space-y-1">
+                        {message.role === "user" ? message.content : renderMarkdown(message.content)}
+                      </div>
                     </div>
-                    <div className="text-xs text-gray-500 mt-1">{message.timestamp.toLocaleTimeString()}</div>
+                    <div className="text-xs text-[#a3a6af] mt-1">{message.timestamp.toLocaleTimeString()}</div>
                   </div>
                 </div>
               ))}
 
+              {!isLoading && messages.length > 1 && messages[messages.length - 1].role === "assistant" && (
+                <div className="flex flex-wrap gap-2 mt-4 ml-12 mb-2">
+                  <span className="text-xs text-[#a3a6af] w-full mb-1">Suggested follow-ups:</span>
+                  {getSuggestedQuestions(messages[messages.length - 1].content).map((q, i) => (
+                    <Button
+                      key={i}
+                      variant="outline"
+                      size="sm"
+                      className="text-xs rounded-full bg-white hover:bg-[#f2f2f3]"
+                      onClick={() => setInputMessage(q)}
+                    >
+                      {q}
+                    </Button>
+                  ))}
+                </div>
+              )}
+
               {isLoading && (
                 <div className="flex items-start space-x-3">
-                  <div className="p-2 rounded-full bg-green-100">
-                    <Bot className="h-4 w-4 text-green-600" />
+                  <div className="p-2 rounded-full bg-[#fbe1d1]">
+                    <Bot className="h-4 w-4 text-[#5d2a1a]" />
                   </div>
                   <div className="flex-1">
-                    <div className="p-3 rounded-lg bg-gray-100">
+                    <div className="p-3 rounded-2xl bg-[#f2f2f3] inline-block">
                       <div className="flex items-center space-x-2">
-                        <Loader2 className="h-4 w-4 animate-spin text-gray-600" />
-                        <span className="text-sm text-gray-600">AI is thinking...</span>
+                        <Loader2 className="h-4 w-4 animate-spin text-[#17191c]" />
+                        <span className="text-sm text-[#17191c] font-medium animate-pulse">Dr. AI is analyzing your symptoms...</span>
                       </div>
                     </div>
                   </div>
@@ -264,15 +339,15 @@ You can also try:
 
           {/* Quick Questions */}
           {messages.length === 1 && (
-            <div className="p-4 border-t bg-gray-50">
-              <h4 className="text-sm font-medium text-gray-700 mb-2">Quick Questions:</h4>
+            <div className="p-4 border-t border-[#ececec] bg-[#fafafb]">
+              <h4 className="text-sm font-medium text-[#17191c] mb-2">Quick Questions:</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {quickQuestions.map((question, index) => (
                   <Button
                     key={index}
                     variant="outline"
                     size="sm"
-                    className="text-left justify-start h-auto p-2 text-xs bg-white hover:bg-blue-50"
+                    className="text-left justify-start h-auto p-2 text-xs bg-white hover:bg-[#fafafb] text-[#17191c]"
                     onClick={() => setInputMessage(question)}
                   >
                     <MessageCircle className="h-3 w-3 mr-2 flex-shrink-0" />
@@ -284,7 +359,7 @@ You can also try:
           )}
 
           {/* Input */}
-          <div className="p-4 border-t">
+          <div className="p-4 border-t border-[#ececec]">
             <div className="flex space-x-2">
               <div className="flex-1 relative">
                 <Input
@@ -306,16 +381,16 @@ You can also try:
                     {isListening ? (
                       <MicOff className="h-4 w-4 text-red-500" />
                     ) : (
-                      <Mic className="h-4 w-4 text-gray-500" />
+                      <Mic className="h-4 w-4 text-[#a3a6af]" />
                     )}
                   </Button>
                 )}
               </div>
-              <Button onClick={sendMessage} disabled={!inputMessage.trim() || isLoading}>
+              <Button onClick={sendMessage} disabled={!inputMessage.trim() || isLoading} className="bg-[#17191c] text-white rounded-full">
                 {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               </Button>
             </div>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-[#a3a6af] mt-2">
               Press Enter to send. This AI provides general health information only - consult healthcare professionals
               for medical advice.
             </p>
@@ -324,9 +399,9 @@ You can also try:
       </Card>
 
       {/* Medical Disclaimer */}
-      <Alert className="mt-4 border-blue-200 bg-blue-50">
-        <Heart className="h-4 w-4 text-blue-600" />
-        <AlertDescription className="text-blue-800">
+      <Alert className="mt-4 border-[#ececec] bg-[#fafafb]">
+        <Heart className="h-4 w-4 text-[#17191c]" />
+        <AlertDescription className="text-[#17191c]">
           <strong>Medical Disclaimer:</strong> This AI assistant provides general health information for educational
           purposes only. It does not replace professional medical advice, diagnosis, or treatment. Always consult
           qualified healthcare professionals for medical concerns.

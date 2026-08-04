@@ -129,15 +129,15 @@ export function HealthRiskCalculator() {
   const getRiskColor = (level: string) => {
     switch (level.toLowerCase()) {
       case "low":
-        return "text-green-600 bg-green-100"
+        return "text-[#17191c] bg-[#f2f2f3]"
       case "moderate":
-        return "text-yellow-600 bg-yellow-100"
+        return "text-[#5d2a1a] bg-[#fbe1d1]"
       case "high":
-        return "text-orange-600 bg-orange-100"
+        return "text-[#17191c] bg-[#f2f2f3]"
       case "very high":
-        return "text-red-600 bg-red-100"
+        return "text-white bg-[#17191c]"
       default:
-        return "text-gray-600 bg-gray-100"
+        return "text-[#777b86] bg-[#f2f2f3]"
     }
   }
 
@@ -146,10 +146,10 @@ export function HealthRiskCalculator() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Heart className="h-6 w-6 text-red-500" />
+            <Heart className="h-6 w-6 text-[#17191c]" />
             Health Risk Assessment Calculator
           </CardTitle>
-          <p className="text-gray-600">
+          <p className="text-[#777b86]">
             Calculate your personalized health risk score using advanced Python-based medical algorithms
           </p>
         </CardHeader>
@@ -157,7 +157,7 @@ export function HealthRiskCalculator() {
           {/* Basic Information */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="age">Age</Label>
+              <Label htmlFor="age" className="text-[#17191c]">Age</Label>
               <Input
                 id="age"
                 type="number"
@@ -168,7 +168,7 @@ export function HealthRiskCalculator() {
               />
             </div>
             <div>
-              <Label htmlFor="bmi">BMI (Body Mass Index)</Label>
+              <Label htmlFor="bmi" className="text-[#17191c]">BMI (Body Mass Index)</Label>
               <Input
                 id="bmi"
                 type="number"
@@ -184,7 +184,7 @@ export function HealthRiskCalculator() {
           {/* Blood Pressure */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="bp_systolic">Systolic Blood Pressure (mmHg)</Label>
+              <Label htmlFor="bp_systolic" className="text-[#17191c]">Systolic Blood Pressure (mmHg)</Label>
               <Input
                 id="bp_systolic"
                 type="number"
@@ -195,7 +195,7 @@ export function HealthRiskCalculator() {
               />
             </div>
             <div>
-              <Label htmlFor="bp_diastolic">Diastolic Blood Pressure (mmHg)</Label>
+              <Label htmlFor="bp_diastolic" className="text-[#17191c]">Diastolic Blood Pressure (mmHg)</Label>
               <Input
                 id="bp_diastolic"
                 type="number"
@@ -209,7 +209,7 @@ export function HealthRiskCalculator() {
 
           {/* Cholesterol */}
           <div>
-            <Label htmlFor="cholesterol">Total Cholesterol (mg/dL)</Label>
+            <Label htmlFor="cholesterol" className="text-[#17191c]">Total Cholesterol (mg/dL)</Label>
             <Input
               id="cholesterol"
               type="number"
@@ -229,7 +229,7 @@ export function HealthRiskCalculator() {
                 checked={formData.smoking}
                 onCheckedChange={(checked) => handleInputChange("smoking", checked)}
               />
-              <Label htmlFor="smoking">Current smoker</Label>
+              <Label htmlFor="smoking" className="text-[#17191c]">Current smoker</Label>
             </div>
             <div className="flex items-center space-x-2">
               <Checkbox
@@ -237,7 +237,7 @@ export function HealthRiskCalculator() {
                 checked={formData.diabetes}
                 onCheckedChange={(checked) => handleInputChange("diabetes", checked)}
               />
-              <Label htmlFor="diabetes">Diagnosed with diabetes</Label>
+              <Label htmlFor="diabetes" className="text-[#17191c]">Diagnosed with diabetes</Label>
             </div>
           </div>
 
@@ -252,7 +252,7 @@ export function HealthRiskCalculator() {
                     checked={formData.family_history.includes(condition)}
                     onCheckedChange={(checked) => handleFamilyHistoryChange(condition, checked as boolean)}
                   />
-                  <Label htmlFor={condition} className="capitalize">
+                  <Label htmlFor={condition} className="capitalize text-[#17191c]">
                     {condition.replace("_", " ")}
                   </Label>
                 </div>
@@ -298,19 +298,19 @@ export function HealthRiskCalculator() {
       {assessment && (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Activity className="h-6 w-6 text-blue-500" />
+            <CardTitle className="flex items-center gap-2 text-[#17191c]">
+              <Activity className="h-6 w-6 text-[#17191c]" />
               Your Health Risk Assessment
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Overall Risk Score */}
             <div className="text-center space-y-4">
-              <div className="text-4xl font-bold text-gray-800">{assessment.total_risk_score.toFixed(1)}%</div>
+              <div className="text-4xl font-medium text-[#17191c]">{assessment.total_risk_score.toFixed(1)}%</div>
               <Badge className={`text-lg px-4 py-2 ${getRiskColor(assessment.risk_level)}`}>
                 {assessment.risk_level} Risk
               </Badge>
-              <Progress value={assessment.total_risk_score} className="w-full h-3" />
+              <Progress value={assessment.total_risk_score} className="w-full h-3 bg-[#f2f2f3] [&>div]:bg-[#17191c]" />
             </div>
 
             <Separator />
@@ -320,14 +320,14 @@ export function HealthRiskCalculator() {
               <h3 className="text-lg font-semibold mb-4">Risk Factor Breakdown</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {Object.entries(assessment.risk_factors).map(([factor, score]) => (
-                  <div key={factor} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <span className="capitalize font-medium">{factor.replace("_", " ")}</span>
+                  <div key={factor} className="flex items-center justify-between p-3 bg-[#fafafb] rounded-2xl">
+                    <span className="capitalize font-medium text-[#17191c]">{factor.replace("_", " ")}</span>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold">{score.toFixed(1)}%</span>
+                      <span className="text-sm font-medium text-[#17191c]">{score.toFixed(1)}%</span>
                       {score > 30 ? (
-                        <TrendingUp className="h-4 w-4 text-red-500" />
+                        <TrendingUp className="h-4 w-4 text-[#17191c]" />
                       ) : (
-                        <TrendingDown className="h-4 w-4 text-green-500" />
+                        <TrendingDown className="h-4 w-4 text-[#777b86]" />
                       )}
                     </div>
                   </div>
@@ -339,15 +339,15 @@ export function HealthRiskCalculator() {
 
             {/* Recommendations */}
             <div>
-              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                <AlertTriangle className="h-5 w-5 text-orange-500" />
+              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2 text-[#17191c]">
+                <AlertTriangle className="h-5 w-5 text-[#17191c]" />
                 Personalized Recommendations
               </h3>
               <ul className="space-y-2">
                 {assessment.recommendations.map((rec, index) => (
                   <li key={index} className="flex items-start gap-2">
-                    <span className="text-blue-500 mt-1">•</span>
-                    <span className="text-gray-700">{rec}</span>
+                    <span className="text-[#17191c] mt-1">•</span>
+                    <span className="text-[#17191c]">{rec}</span>
                   </li>
                 ))}
               </ul>

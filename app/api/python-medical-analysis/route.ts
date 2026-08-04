@@ -14,7 +14,8 @@ export async function POST(request: NextRequest) {
     const pythonScript = path.join(process.cwd(), "scripts", "medical-ai-service.py")
 
     return new Promise((resolve) => {
-      const python = spawn("python3", [pythonScript])
+      const command = process.platform === "win32" ? "python" : "python3"
+      const python = spawn(command, [pythonScript])
 
       let dataString = ""
       let errorString = ""
