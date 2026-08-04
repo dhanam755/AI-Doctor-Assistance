@@ -1,5 +1,5 @@
 # 🩺 AI Doctor Assistance Platform
-visit: https://ai-doctor-assistance-s2ac-chqrddh5m.vercel.app/
+visit: https://ai-doctor-assistance-s2ac.vercel.app/
 
 A comprehensive healthcare platform built with Next.js, featuring AI-powered symptom analysis, live medicine scanning, and location-based doctor recommendations optimized for the Indian healthcare system.
 
