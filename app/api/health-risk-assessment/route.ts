@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     // Call Python health risk assessment
     const pythonScript = path.join(process.cwd(), "scripts", "medical-data-processor.py")
 
-    return new Promise((resolve) => {
+    return new Promise<NextResponse>((resolve) => {
       const command = process.platform === "win32" ? "python" : "python3"
       const python = spawn(command, [pythonScript])
 

@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Inter, Source_Serif_4 } from "next/font/google"
 import Script from "next/script"
 import "./globals.css"
@@ -23,9 +23,15 @@ export const metadata: Metadata = {
   title: "AI Doctor Assistance - Healthcare AI Platform",
   description:
     "AI-powered healthcare platform for symptom checking, medicine information, and doctor recommendations in India",
-  viewport: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no",
-  themeColor: "#17191c",
   generator: "v0.dev",
+}
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  themeColor: "#17191c",
 }
 
 export default function RootLayout({
