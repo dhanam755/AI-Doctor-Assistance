@@ -5,14 +5,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 const words = [
-  "Hola",
   "Hello",
-  "Bonjour",
-  "Ciao",
-  "नमस्ते",
+  "नमस्ते", 
+  "নমস্কার", 
+  "నమస్కారం",
   "வணக்கம்",
-  "নমস্কার",
-  "AI Doctor Assistance"
+  "ನಮಸ್ಕಾರ",
+  "നമസ്കാരം",
+  "سلام",
+  "Bonjour",
+  "Welcome to AI Doctor Assistance"
 ];
 
 const opacity = {
@@ -43,7 +45,7 @@ export function WordsPreloader() {
       () => {
         setIndex(index + 1);
       },
-      index === 0 ? 1000 : 350
+      index === 0 ? 900 : 600
     );
     return () => clearTimeout(timeout);
   }, [index]);

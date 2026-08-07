@@ -51,7 +51,7 @@ export default function Home() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsPageLoading(false);
-    }, 2500); // 2.5 seconds for the typing animation
+    }, 6500); // 6.5 seconds for the entire intro animation
     return () => clearTimeout(timer);
   }, []);
 

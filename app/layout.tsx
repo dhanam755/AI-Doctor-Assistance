@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next"
 import { Inter, Source_Serif_4 } from "next/font/google"
 import Script from "next/script"
 import "./globals.css"
+import { BackgroundManager } from "@/components/background-manager"
 
 const inter = Inter({
   subsets: ["latin"],
@@ -58,7 +59,8 @@ export default function RootLayout({
           };
         `}} />
       </head>
-      <body className={`${inter.className} antialiased min-h-screen bg-white`}>
+      <body className={`${inter.className} antialiased min-h-screen bg-transparent relative`}>
+        <BackgroundManager />
         {children}
       </body>
     </html>

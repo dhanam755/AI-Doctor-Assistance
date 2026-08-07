@@ -193,14 +193,19 @@ export function PharmacyLinks({ medicineName, genericName }: PharmacyLinksProps)
                       alt={app.name}
                       className="w-full h-full object-cover p-1"
                       onError={(e) => {
-                        (e.target as HTMLImageElement).style.display = 'none';
-                        (e.target as HTMLImageElement).parentElement!.innerText = app.logoText;
-                        (e.target as HTMLImageElement).parentElement!.style.backgroundColor = app.color;
-                        (e.target as HTMLImageElement).parentElement!.style.color = 'white';
-                        (e.target as HTMLImageElement).parentElement!.style.fontWeight = 'bold';
-                        (e.target as HTMLImageElement).parentElement!.style.fontSize = '0.75rem';
+                        const target = e.target as HTMLImageElement;
+                        target.style.display = 'none';
+                        if (target.nextElementSibling) {
+                          (target.nextElementSibling as HTMLElement).style.display = 'flex';
+                        }
                       }}
                     />
+                    <div 
+                      className="hidden w-full h-full items-center justify-center text-white font-bold text-xs"
+                      style={{ backgroundColor: app.color }}
+                    >
+                      {app.logoText}
+                    </div>
                   </div>
                   <div className="flex flex-col">
                     <span className="font-semibold text-foreground text-sm">{app.name}</span>

@@ -786,7 +786,7 @@ export default function DoctorsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white overflow-hidden">
+    <div className="min-h-screen bg-transparent overflow-hidden">
       <Navbar />
 
       <motion.main
