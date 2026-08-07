@@ -3,7 +3,7 @@ import path from 'path';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  distDir: 'node_modules/.cache/next',
+  distDir: process.env.VERCEL ? undefined : 'node_modules/.cache/next',
   trailingSlash: true,
   images: {
     unoptimized: true,
@@ -18,7 +18,6 @@ const nextConfig = {
     // TODO: Fix type errors and remove this
     ignoreBuildErrors: true,
   },
-  outputFileTracing: false,
 }
 
 export default nextConfig
