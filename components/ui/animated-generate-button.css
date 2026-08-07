@@ -109,7 +109,6 @@
 }
 
 .btn-svg {
-  flex-grow: 1;
   height: 24px;
   margin-right: 0.5rem;
   fill: #e8e8e8;
@@ -132,21 +131,24 @@
   position: relative;
   display: flex;
   align-items: center;
+  justify-content: center;
   min-width: 6.4em;
   padding-left: 0.25rem;
 }
 .txt-1 {
   position: relative;
-  word-spacing: -1em;
   display: flex;
+  justify-content: center;
+  width: 100%;
   animation: appear-anim 1s ease-in-out forwards;
 }
 .txt-2 {
   position: absolute;
   top: 0;
   left: 0;
-  word-spacing: -1em;
+  width: 100%;
   display: flex;
+  justify-content: center;
   opacity: 0;
 }
 @keyframes appear-anim {

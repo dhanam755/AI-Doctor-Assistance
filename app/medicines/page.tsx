@@ -286,7 +286,7 @@ function MedicinesPageContent() {
       >
         {/* Page Header */}
         <motion.div variants={fadeIn} className="text-center mb-8">
-          <h2 className="text-[44px] font-normal font-serif text-[#17191c] tracking-[-0.66px] mb-4">Medicine Database</h2>
+          <h2 className="text-2xl sm:text-3xl md:text-[44px] font-normal font-serif text-[#17191c] tracking-[-0.66px] mb-4">Medicine Database</h2>
           <p className="text-[17px] text-[#777b86] max-w-3xl mx-auto leading-[1.35]">
             Search for medicines, compare details, and learn usage, dosage, precautions, and side effects. Use camera
             features for quick identification.
@@ -305,7 +305,7 @@ function MedicinesPageContent() {
                     Always consult with a healthcare professional before taking any medication. Check expiry dates,
                     dosage instructions, and potential side effects. Never share prescription medications.
                   </p>
-                  <div className="flex space-x-2">
+                  <div className="flex flex-wrap gap-2">
                     <Badge className="bg-[#5d2a1a]/10 text-[#5d2a1a] border-none text-xs shadow-none hover:bg-[#5d2a1a]/20">Prescription Required</Badge>
                     <Badge className="bg-[#5d2a1a]/10 text-[#5d2a1a] border-none text-xs shadow-none hover:bg-[#5d2a1a]/20">Check Expiry Date</Badge>
                     <Badge className="bg-[#5d2a1a]/10 text-[#5d2a1a] border-none text-xs shadow-none hover:bg-[#5d2a1a]/20">Follow Dosage</Badge>
@@ -317,7 +317,7 @@ function MedicinesPageContent() {
         </motion.div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto sm:h-10 gap-1 sm:gap-0">
             <TabsTrigger value="search">By Medicine Name</TabsTrigger>
             <TabsTrigger value="camera">Camera Scan</TabsTrigger>
             <TabsTrigger value="upload">Upload Image</TabsTrigger>

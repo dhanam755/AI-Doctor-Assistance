@@ -60,8 +60,36 @@ const pharmacies: Pharmacy[] = [
   },
 ]
 
+const instantDeliveryApps: Pharmacy[] = [
+  {
+    name: "Swiggy Instamart",
+    webUrl: "https://www.swiggy.com/instamart/search?q={query}",
+    color: "#FC8019",
+    logoText: "SI",
+  },
+  {
+    name: "Blinkit",
+    webUrl: "https://blinkit.com/s/?q={query}",
+    color: "#F8CB46",
+    logoText: "BK",
+  },
+  {
+    name: "Zepto",
+    webUrl: "https://www.zeptonow.com/search?q={query}",
+    color: "#4A00B4",
+    logoText: "ZP",
+  },
+  {
+    name: "Flipkart Minutes",
+    webUrl: "https://www.flipkart.com/search?q={query}",
+    color: "#2874F0",
+    logoText: "FM",
+  }
+]
+
 export function PharmacyLinks({ medicineName, genericName }: PharmacyLinksProps) {
   const [isMobile, setIsMobile] = useState(false)
+  const [showInstant, setShowInstant] = useState(false)
 
   useEffect(() => {
     const checkMobile = () => {
@@ -116,8 +144,76 @@ export function PharmacyLinks({ medicineName, genericName }: PharmacyLinksProps)
             <ExternalLink className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
           </button>
         ))}
+        
+        {/* Instant Delivery Toggle Button */}
+        <button
+          onClick={() => setShowInstant(!showInstant)}
+          className={cn(
+            "flex items-center justify-between p-4 bg-gradient-to-r from-orange-50 to-purple-50 hover:from-orange-100 hover:to-purple-100 rounded-xl border border-orange-100 transition-all hover:shadow-md group text-left",
+            showInstant && "ring-2 ring-orange-200"
+          )}
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-full flex items-center justify-center bg-gradient-to-br from-orange-400 to-purple-500 text-white shadow-sm overflow-hidden p-2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-6 h-6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <div className="flex flex-col">
+              <span className="font-semibold text-foreground">Instant Delivery</span>
+              <span className="text-xs text-muted-foreground">
+                10-20 mins delivery
+              </span>
+            </div>
+          </div>
+          <svg 
+            viewBox="0 0 24 24" 
+            fill="none" 
+            stroke="currentColor" 
+            className={cn("w-5 h-5 text-muted-foreground transition-transform", showInstant && "rotate-180")} 
+            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+          >
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
       </div>
-      <p className="text-xs text-muted-foreground text-center italic">
+
+      {showInstant && (
+        <div className="pt-2 animate-in slide-in-from-top-4 fade-in duration-300">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {instantDeliveryApps.map((app) => (
+              <button
+                key={app.name}
+                onClick={() => handlePharmacyClick(app)}
+                className="flex items-center justify-between p-4 bg-card hover:bg-accent rounded-xl border transition-all hover:shadow-md group text-left"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center shadow-sm overflow-hidden bg-white border">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img 
+                      src={`https://logo.clearbit.com/${app.name.toLowerCase().includes('swiggy') ? 'swiggy.com' : app.name.toLowerCase().includes('blinkit') ? 'blinkit.com' : app.name.toLowerCase().includes('zepto') ? 'zeptonow.com' : 'flipkart.com'}`}
+                      alt={app.name}
+                      className="w-full h-full object-cover p-1"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                        (e.target as HTMLImageElement).parentElement!.innerText = app.logoText;
+                        (e.target as HTMLImageElement).parentElement!.style.backgroundColor = app.color;
+                        (e.target as HTMLImageElement).parentElement!.style.color = 'white';
+                        (e.target as HTMLImageElement).parentElement!.style.fontWeight = 'bold';
+                        (e.target as HTMLImageElement).parentElement!.style.fontSize = '0.75rem';
+                      }}
+                    />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="font-semibold text-foreground text-sm">{app.name}</span>
+                  </div>
+                </div>
+                <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      
+      <p className="text-xs text-muted-foreground text-center italic mt-4">
         * Prices may vary. We do not sell medicines directly.
       </p>
     </div>

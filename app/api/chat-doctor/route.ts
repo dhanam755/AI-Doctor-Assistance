@@ -598,10 +598,10 @@ export async function POST(req: Request) {
     message = message.replace(/<[^>]*>?/gm, '')
     const history = Array.isArray(rawHistory) ? rawHistory : []
     const openaiKey = process.env.OPENAI_API_KEY
-    if (!openaiKey) {
-      return NextResponse.json({ response: 'The AI Doctor requires an OpenAI API key to function. Please add your OPENAI_API_KEY to the .env.local file in the project root and restart the development server. You can get a free API key at https://platform.openai.com' })
-    }
     const googleKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY
+    if (!openaiKey && !googleKey) {
+      return NextResponse.json({ response: getFallbackResponse(fallbackMsg) })
+    }
 
     console.log("[chat-doctor] Incoming", {
       hasOpenAI: Boolean(openaiKey),
@@ -627,7 +627,7 @@ export async function POST(req: Request) {
     let aiStatus = "Google"
     let model: any
     if (hasOpenAI) {
-      model = openai("gpt-4o-mini")
+      model = openai("gpt-4o-mini") as any
       aiStatus = "OpenAI"
     } else {
       const google = createGoogleGenerativeAI({ apiKey: googleKey })

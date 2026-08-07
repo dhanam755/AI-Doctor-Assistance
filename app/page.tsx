@@ -15,7 +15,9 @@ import {
   Clock,
   Zap,
   Github,
-  Linkedin
+  Linkedin,
+  Mail,
+  Twitter
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { VantaCellsBg } from '@/components/ui/vanta-cells-bg';
@@ -23,7 +25,10 @@ import { TextType } from '@/components/ui/text-type';
 import { Navbar } from '@/components/navbar';
 import BorderGlow from '@/components/ui/border-glow';
 import { AnimatedGenerateButton } from '@/components/ui/animated-generate-button';
-import "./homepage-loader.css";
+import { WordsPreloader } from '@/components/ui/words-preloader';
+import { StaggeredGrid } from '@/components/ui/staggered-grid';
+
+import { AnimatePresence } from 'framer-motion';
 
 const fadeIn = {
   hidden: { opacity: 0, y: 20 },
@@ -50,42 +55,19 @@ export default function Home() {
     return () => clearTimeout(timer);
   }, []);
 
-  if (isPageLoading) {
-    return (
-      <div className="min-h-screen bg-white flex flex-col items-center justify-center">
-        <div className="nawsome-page-loader-container mb-16">
-          <div className="loader-nawsome-page"></div>
-          <div className="loader-nawsome-page"></div>
-          <div className="loader-nawsome-page"></div>
-        </div>
-        <div className="text-center text-[20px] text-[#17191c] font-medium font-serif h-[40px]">
-          <TextType 
-            text={[
-              "Analyzing health symptoms...", 
-              "Searching medicine database...", 
-              "Preparing AI Doctor..."
-            ]}
-            typingSpeed={40}
-            pauseDuration={1200}
-            deletingSpeed={20}
-            showCursor={true}
-            cursorCharacter="_"
-            textColors={["#17191c"]}
-          />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-transparent text-[#17191c] font-sans selection:bg-[#fbe1d1] selection:text-[#17191c] overflow-hidden relative">
+      <AnimatePresence mode="wait">
+        {isPageLoading && <WordsPreloader />}
+      </AnimatePresence>
+
       <VantaCellsBg />
 
       <Navbar />
 
       <main>
         {/* Hero Section */}
-        <section className="relative pt-32 pb-20 px-6">
+        <section className="relative pt-20 sm:pt-28 md:pt-32 pb-12 sm:pb-20 px-4 sm:px-6">
           <div className="max-w-[1200px] mx-auto text-center">
             <motion.div
               initial="hidden"
@@ -101,7 +83,7 @@ export default function Home() {
                 <span className="text-sm font-medium">🚨 Emergency: 102 / 108</span>
               </motion.div>
               
-              <motion.h2 variants={fadeIn} className="text-[36px] sm:text-[44px] md:text-[64px] leading-tight font-normal font-serif text-[#17191c] tracking-[-0.66px]">
+              <motion.h2 variants={fadeIn} className="text-[28px] sm:text-[36px] md:text-[64px] leading-tight font-normal font-serif text-[#17191c] tracking-[-0.66px]">
                 Your Health, Intelligently Guided
               </motion.h2>
               
@@ -120,7 +102,7 @@ export default function Home() {
                   />
                 </Link>
                 <Link href="/medicines" className="w-full sm:w-auto">
-                  <button className="border border-[#17191c] bg-white/50 backdrop-blur-md text-[#17191c] text-[17px] px-8 py-3.5 rounded-full hover:bg-white transition-all flex items-center gap-2 w-full justify-center">
+                  <button className="border border-[#17191c] bg-white/50 backdrop-blur-md text-[#17191c] text-[15px] sm:text-[17px] px-6 sm:px-8 py-3 sm:py-3.5 rounded-full hover:bg-white transition-all flex items-center gap-2 w-full justify-center">
                     Search Medicines <Search className="w-4 h-4" />
                   </button>
                 </Link>
@@ -137,7 +119,7 @@ export default function Home() {
               whileInView="visible"
               viewport={{ once: true }}
               variants={staggerContainer}
-              className="grid grid-cols-2 lg:grid-cols-4 gap-4"
+              className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
             >
               {[
                 { label: 'Medicines', value: '400+', icon: Pill },
@@ -145,9 +127,9 @@ export default function Home() {
                 { label: 'OCR Scanning', value: 'Supported', icon: Zap },
                 { label: 'Available', value: '24/7', icon: Clock }
               ].map((stat, i) => (
-                <motion.div key={i} variants={fadeIn} className="bg-[#f2f2f3] rounded-2xl p-6 flex flex-col items-center text-center">
+                <motion.div key={i} variants={fadeIn} className="bg-[#f2f2f3] rounded-2xl p-4 sm:p-6 flex flex-col items-center text-center">
                   <stat.icon className="w-6 h-6 text-[#17191c] mb-3 opacity-80" />
-                  <div className="text-xl md:text-2xl font-serif text-[#17191c] mb-1">{stat.value}</div>
+                  <div className="text-lg sm:text-xl md:text-2xl font-serif text-[#17191c] mb-1">{stat.value}</div>
                   <div className="text-xs sm:text-sm text-[#777b86]">{stat.label}</div>
                 </motion.div>
               ))}
@@ -156,10 +138,10 @@ export default function Home() {
         </section>
 
         {/* Features Section */}
-        <section className="py-20 px-6">
+        <section className="py-12 sm:py-20 px-4 sm:px-6">
           <div className="max-w-[1200px] mx-auto">
             <div className="text-center mb-16">
-              <h2 className="text-[32px] md:text-[44px] font-normal font-serif text-[#17191c] tracking-tight mb-4">
+              <h2 className="text-2xl sm:text-[32px] md:text-[44px] font-normal font-serif text-[#17191c] tracking-tight mb-4">
                 Comprehensive Care Platform
               </h2>
               <p className="text-[17px] text-[#777b86]">Everything you need to manage your health intelligently.</p>
@@ -194,7 +176,7 @@ export default function Home() {
               ].map((feature, i) => (
                 <motion.div key={i} variants={fadeIn} className="h-full">
                   <BorderGlow borderRadius={24} className="h-full group">
-                    <div className="bg-[#f2f2f3] dark:bg-zinc-900 rounded-2xl p-8 transition-colors h-full flex flex-col">
+                    <div className="bg-[#f2f2f3] dark:bg-zinc-900 rounded-2xl p-5 sm:p-8 transition-colors h-full flex flex-col">
                       <div className="w-12 h-12 bg-[#fbe1d1] rounded-xl flex items-center justify-center mb-6">
                         <feature.icon className="w-6 h-6 text-[#17191c]" />
                       </div>
@@ -212,10 +194,10 @@ export default function Home() {
         </section>
 
         {/* How It Works Section */}
-        <section className="py-20 px-6 bg-[#f2f2f3]/50">
+        <section className="py-12 sm:py-20 px-4 sm:px-6 bg-[#f2f2f3]/50">
           <div className="max-w-[1200px] mx-auto">
             <div className="text-center mb-16">
-              <h2 className="text-[32px] md:text-[44px] font-normal font-serif text-[#17191c] tracking-tight mb-4">
+              <h2 className="text-2xl sm:text-[32px] md:text-[44px] font-normal font-serif text-[#17191c] tracking-tight mb-4">
                 How It Works
               </h2>
             </div>
@@ -234,7 +216,7 @@ export default function Home() {
                 { step: '2', title: 'Analyze', desc: 'The system processes your input using advanced medical knowledge.' },
                 { step: '3', title: 'Act', desc: 'Receive insights, medicine info, or specialist recommendations.' }
               ].map((step, i) => (
-                <motion.div key={i} variants={fadeIn} className="relative z-10 bg-white rounded-2xl p-8 border border-[#ececec] shadow-sm">
+                <motion.div key={i} variants={fadeIn} className="relative z-10 bg-white rounded-2xl p-5 sm:p-8 border border-[#ececec] shadow-sm">
                   <div className="w-10 h-10 bg-[#17191c] text-white rounded-full flex items-center justify-center font-serif text-lg mb-6">
                     {step.step}
                   </div>
@@ -247,22 +229,22 @@ export default function Home() {
         </section>
 
         {/* AI Chat CTA Section */}
-        <section className="py-20 px-6">
+        <section className="py-12 sm:py-20 px-4 sm:px-6">
           <div className="max-w-[1200px] mx-auto">
             <motion.div 
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="bg-[#f2f2f3] rounded-3xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-12 overflow-hidden relative"
+              className="bg-[#f2f2f3] rounded-3xl p-5 sm:p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-12 overflow-hidden relative"
             >
               <div className="md:w-1/2 space-y-6 z-10">
-                <h2 className="text-[32px] md:text-[44px] font-normal font-serif text-[#17191c] tracking-tight leading-tight">
+                <h2 className="text-2xl sm:text-[32px] md:text-[44px] font-normal font-serif text-[#17191c] tracking-tight leading-tight">
                   Ready for a consultation?
                 </h2>
                 <p className="text-[17px] text-[#777b86] max-w-md">
                   Start a chat with our AI medical assistant. It's fast, private, and available 24/7 to help you understand your health better.
                 </p>
-                <Link href="/symptoms?tab=analysis&chat=1" className="inline-block pt-4">
+                <Link href="/symptoms?tab=analysis&chat=1" className="block sm:inline-block pt-4 w-full sm:w-auto">
                   <AnimatedGenerateButton 
                     text="Start Consultation" 
                     loadingText="Start Consultation"
@@ -271,7 +253,7 @@ export default function Home() {
               </div>
               
               <div className="md:w-1/2 w-full z-10 relative">
-                <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#ececec] space-y-4">
+                <div className="bg-white rounded-2xl p-3 sm:p-6 shadow-sm border border-[#ececec] space-y-4">
                   <div className="flex gap-3">
                     <div className="w-8 h-8 rounded-full bg-[#f2f2f3] flex items-center justify-center shrink-0">
                       <User className="w-4 h-4 text-[#777b86]" />
@@ -293,54 +275,9 @@ export default function Home() {
             </motion.div>
           </div>
         </section>
-
-        {/* About / Developer Section */}
-        <section className="py-20 px-6 border-t border-[#ececec]">
-          <div className="max-w-[1200px] mx-auto text-center">
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={staggerContainer}
-              className="max-w-2xl mx-auto space-y-6"
-            >
-              <h2 className="text-2xl font-serif text-[#17191c]">Developed by</h2>
-              <h3 className="text-3xl font-serif text-[#17191c]">Ashish Chandra Acharjee</h3>
-              <div className="flex items-center justify-center gap-4 pt-2">
-                <a href="https://github.com/ashishacharjee" target="_blank" rel="noopener noreferrer" className="p-2 bg-[#f2f2f3] rounded-full hover:bg-[#ececec] transition-colors text-[#17191c]">
-                  <Github className="w-5 h-5" />
-                </a>
-                <a href="https://www.linkedin.com/in/ashish-chandra-acharjee/" target="_blank" rel="noopener noreferrer" className="p-2 bg-[#f2f2f3] rounded-full hover:bg-[#ececec] transition-colors text-[#17191c]">
-                  <Linkedin className="w-5 h-5" />
-                </a>
-              </div>
-              <div className="flex justify-center pt-6">
-                <p className="text-[#777b86] italic text-lg max-w-md">
-                  "Empowering better health decisions through accessible, intelligent AI guidance—available whenever you need it."
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </section>
       </main>
 
-      {/* Footer */}
-      <footer className="py-8 px-6 border-t border-[#ececec] bg-white">
-        <div className="max-w-[1200px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center space-x-2">
-            <Stethoscope className="h-5 w-5 text-[#777b86]" />
-            <span className="text-sm font-serif text-[#777b86]">AI Doctor Assistance © {new Date().getFullYear()}</span>
-          </div>
-          <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8">
-            <div className="text-sm text-[#777b86] flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4" /> Disclaimer: For informational purposes only. Not medical advice.
-            </div>
-            <div className="text-sm text-[#777b86]">
-              Emergency: 102 / 108
-            </div>
-          </div>
-        </div>
-      </footer>
+      <StaggeredGrid />
     </div>
   );
 }

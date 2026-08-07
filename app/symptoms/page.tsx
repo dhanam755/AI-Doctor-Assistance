@@ -278,7 +278,7 @@ export default function SymptomsPage() {
       >
         {/* Page Header */}
         <motion.div variants={fadeIn} className="text-center mb-8">
-          <h2 className="text-[44px] font-normal font-serif text-[#17191c] tracking-[-0.66px] mb-4">AI Symptom Analysis</h2>
+          <h2 className="text-2xl sm:text-3xl md:text-[44px] font-normal font-serif text-[#17191c] tracking-[-0.66px] mb-4">AI Symptom Analysis</h2>
           <p className="text-[17px] text-[#777b86] max-w-3xl mx-auto leading-[1.35]">
             Describe your symptoms and get instant AI-powered health insights. Our assistant identifies possible
             conditions and suggests next steps.
@@ -295,7 +295,7 @@ export default function SymptomsPage() {
         </Alert>
 
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)} className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto sm:h-10 gap-1 sm:gap-0">
             <TabsTrigger value="search">Search & Input</TabsTrigger>
             <TabsTrigger value="browse">Browse Symptoms</TabsTrigger>
             <TabsTrigger value="analysis">AI Analysis</TabsTrigger>
@@ -329,11 +329,11 @@ export default function SymptomsPage() {
                   />
                 </div>
 
-                <div className="flex space-x-2">
+                <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3">
                   <Button 
                     onClick={() => setShowVoiceInput(true)} 
                     variant="outline" 
-                    className="bg-transparent group hover:bg-[#f2f2f3] transition-colors relative overflow-hidden"
+                    className="bg-transparent group hover:bg-[#f2f2f3] transition-colors relative overflow-hidden w-full sm:w-auto"
                   >
                     <div className="absolute inset-0 bg-[#fbe1d1]/20 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left rounded-md"></div>
                     <Mic className="h-4 w-4 mr-2 group-hover:animate-pulse relative z-10" />
@@ -345,6 +345,7 @@ export default function SymptomsPage() {
                     isAnalyzing={isAnalyzing}
                     text="Analyze Symptoms"
                     loadingText="Analyzing..."
+                    className="!w-full sm:!w-auto"
                   />
                 </div>
 
@@ -419,6 +420,7 @@ export default function SymptomsPage() {
                         isAnalyzing={isAnalyzing} 
                         text="Analyze Selected Symptoms"
                         loadingText="Analyzing Symptoms..."
+                        className="!w-full sm:!w-auto"
                       />
                     </div>
                   </div>
@@ -430,23 +432,25 @@ export default function SymptomsPage() {
           <TabsContent value="analysis" className="space-y-6" ref={resultsRef}>
             {isAnalyzing && (
               <div className="flex flex-col items-center justify-center py-16">
-                <CircuitBoard
-                  width={400}
-                  height={280}
-                  variant="light"
-                  nodes={[
-                    { id: 'symptoms', x: 50, y: 140, label: 'Symptoms', status: 'active' as const },
-                    { id: 'ai', x: 200, y: 70, label: 'AI Engine', status: 'processing' as const, size: 'lg' as const },
-                    { id: 'validate', x: 200, y: 210, label: 'Validate', status: 'processing' as const },
-                    { id: 'diagnose', x: 350, y: 140, label: 'Diagnosis', status: 'active' as const },
-                  ]}
-                  connections={[
-                    { from: 'symptoms', to: 'ai', animated: true },
-                    { from: 'symptoms', to: 'validate', animated: true },
-                    { from: 'ai', to: 'diagnose', animated: true },
-                    { from: 'validate', to: 'diagnose', animated: true },
-                  ]}
-                />
+                <div className="w-full max-w-[400px] mx-auto overflow-hidden">
+                  <CircuitBoard
+                    width={400}
+                    height={280}
+                    variant="light"
+                    nodes={[
+                      { id: 'symptoms', x: 50, y: 140, label: 'Symptoms', status: 'active' as const },
+                      { id: 'ai', x: 200, y: 70, label: 'AI Engine', status: 'processing' as const, size: 'lg' as const },
+                      { id: 'validate', x: 200, y: 210, label: 'Validate', status: 'processing' as const },
+                      { id: 'diagnose', x: 350, y: 140, label: 'Diagnosis', status: 'active' as const },
+                    ]}
+                    connections={[
+                      { from: 'symptoms', to: 'ai', animated: true },
+                      { from: 'symptoms', to: 'validate', animated: true },
+                      { from: 'ai', to: 'diagnose', animated: true },
+                      { from: 'validate', to: 'diagnose', animated: true },
+                    ]}
+                  />
+                </div>
                 <p className="mt-8 text-[17px] text-[#777b86] animate-pulse">Analyzing your symptoms...</p>
                 <p className="mt-2 text-[13px] text-[#a3a6af]">AI is processing your health data</p>
               </div>
@@ -596,7 +600,7 @@ export default function SymptomsPage() {
                   <p className="text-[#777b86] mb-6">
                     Please describe your symptoms or select from the symptom categories to get an AI-powered analysis.
                   </p>
-                  <div className="flex justify-center space-x-4">
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
                     <Button onClick={() => setActiveTab("search")} className="bg-[#17191c] text-white rounded-full">
                       <Search className="h-4 w-4 mr-2" />
                       Search Symptoms

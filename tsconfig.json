@@ -1,6 +1,10 @@
 {
   "compilerOptions": {
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "target": "ES6",
     "skipLibCheck": true,
@@ -19,9 +23,21 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": [
+        "./*"
+      ]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "../../../.next-ai-doctor-cache/types/**/*.ts",
+    ".next/types/**/*.ts",
+    "next-env.d.ts",
+    "node_modules/.cache/next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "backup-AI-Doctor-Assistance-remote"
+  ]
 }

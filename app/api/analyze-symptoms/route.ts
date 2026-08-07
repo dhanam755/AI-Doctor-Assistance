@@ -615,7 +615,7 @@ export async function POST(request: NextRequest) {
     // Try AI enhancement using the AI SDK.
     try {
       const { text } = await generateText({
-        model: openai("gpt-4o"),
+        model: openai("gpt-4o") as any,
         system: `You are an expert medical AI diagnostician.
 - Always include a medical disclaimer with Indian emergency numbers (102/108).
 - Base your analysis heavily on the provided symptoms. DO NOT hallucinate rare conditions unless specifically indicated.

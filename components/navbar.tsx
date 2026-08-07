@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { Stethoscope, Menu, X } from 'lucide-react'
 import { cn } from "@/lib/utils"
+import { ImageRevealList } from "@/components/ui/image-reveal-list"
 
 const navItems = [
   { name: "Symptoms", href: "/symptoms" },
@@ -78,25 +79,34 @@ export function Navbar() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="md:hidden overflow-hidden bg-white border-t border-[#ececec] shadow-lg absolute w-full"
+            className="md:hidden overflow-hidden bg-[#f2f2f3] border-t border-[#ececec] shadow-lg absolute w-full rounded-b-3xl"
           >
-            <div className="px-4 py-4 space-y-2 flex flex-col">
-              {navItems.map((item) => {
-                const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
-                return (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={cn(
-                      "text-[16px] px-4 py-3 rounded-xl transition-colors font-medium",
-                      isActive ? "bg-[#17191c] text-white" : "text-[#17191c] hover:bg-[#f2f2f3]"
-                    )}
-                  >
-                    {item.name}
-                  </Link>
-                )
-              })}
+            <div className="px-4 py-8 relative">
+              <ImageRevealList 
+                items={[
+                  {
+                    id: "symptoms",
+                    title: "Symptoms",
+                    number: "01",
+                    href: "/symptoms",
+                    image: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=400&auto=format&fit=crop"
+                  },
+                  {
+                    id: "medicines",
+                    title: "Medicines",
+                    number: "02",
+                    href: "/medicines",
+                    image: "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?q=80&w=400&auto=format&fit=crop"
+                  },
+                  {
+                    id: "doctors",
+                    title: "Doctors",
+                    number: "03",
+                    href: "/doctors",
+                    image: "https://images.unsplash.com/photo-1638202993928-7267aad84c31?q=80&w=400&auto=format&fit=crop"
+                  }
+                ]}
+              />
             </div>
           </motion.div>
         )}

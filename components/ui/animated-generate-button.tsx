@@ -21,7 +21,7 @@ export function AnimatedGenerateButton({
   return (
     <div className={`btn-wrapper ${className || ""}`}>
       <button 
-        className={`gen-btn ${isAnalyzing ? "analyzing" : ""}`} 
+        className={`gen-btn ${isAnalyzing ? "analyzing" : ""} ${className?.includes('w-full') ? 'w-full' : ''}`} 
         onClick={onClick}
         disabled={disabled || isAnalyzing}
         {...props}

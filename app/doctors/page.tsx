@@ -13,6 +13,7 @@ import { Stethoscope, Search, MapPin, Star, Clock, Phone, ExternalLink, Heart, B
 import { motion } from "framer-motion"
 import { Navbar } from "@/components/navbar"
 
+
 // Animation variants
 const fadeIn = {
   hidden: { opacity: 0, y: 20 },
@@ -637,15 +638,17 @@ function DoctorCard({ doctor }: { doctor: Doctor }) {
               </div>
             </div>
 
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-medium text-[#17191c]">Consultation Fee</p>
                 <p className="text-lg font-[500] text-[#17191c]">{doctor.consultationFee}</p>
               </div>
               <div className="flex flex-wrap gap-2 justify-end">
-                <Button size="sm" className="bg-[#17191c] text-white rounded-full hover:bg-[#17191c]/90 dark:bg-white dark:text-black dark:hover:bg-white/90" onClick={() => alert("Appointment Booking System feature coming soon!")}>
-                  <Calendar className="h-4 w-4 mr-1" />
-                  Book
+                <Button size="sm" className="bg-[#17191c] text-white rounded-full hover:bg-[#17191c]/90 dark:bg-white dark:text-black dark:hover:bg-white/90" asChild>
+                  <Link href="/booking-coming-soon">
+                    <Calendar className="h-4 w-4 mr-1" />
+                    Book
+                  </Link>
                 </Button>
                 <Button size="sm" variant="outline" className="bg-transparent text-[#17191c] border-[#17191c] rounded-full dark:border-white dark:text-white" asChild>
                   <a href={`tel:${doctor.phone}`}>
@@ -681,7 +684,30 @@ export default function DoctorsPage() {
   const [selectedSpecialty, setSelectedSpecialty] = useState<string | null>(null)
   const [filteredDoctors, setFilteredDoctors] = useState<Doctor[]>([])
   const [isSearching, setIsSearching] = useState(false)
+  const [suggestions, setSuggestions] = useState<string[]>([])
   const doctorsRef = useRef<HTMLDivElement>(null)
+  
+  const commonLocations = [
+    "Kolkata", "Delhi", "Mumbai", "Bangalore", "Chennai", 
+    "Hyderabad", "Pune", "Ahmedabad", "Jaipur", "Lucknow", 
+    "Cardiology", "Neurology", "Orthopedics", "Pediatrics"
+  ]
+
+  const onChangeQuery = (val: string) => {
+    setSearchQuery(val)
+    if (val.trim()) {
+      const match = commonLocations.filter(loc => loc.toLowerCase().includes(val.toLowerCase()))
+      setSuggestions(match.slice(0, 5))
+    } else {
+      setSuggestions([])
+    }
+  }
+
+  const pickSuggestion = (s: string) => {
+    setSearchQuery(s)
+    setSuggestions([])
+    handleSearch(s)
+  }
 
   const handleSpecialtyClick = (specialtyName: string) => {
     setSelectedSpecialty(specialtyName)
@@ -731,21 +757,22 @@ export default function DoctorsPage() {
     setFilteredDoctors(specialtyDoctors)
   }
 
-  const handleSearch = () => {
-    if (!searchQuery.trim()) return
+  const handleSearch = (overrideQuery?: string) => {
+    const q = overrideQuery || searchQuery
+    if (!q.trim()) return
 
     setIsSearching(true)
     let results = sampleDoctors.filter(
       (doctor) =>
-        doctor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        doctor.specialty.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        doctor.hospital.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        doctor.location.toLowerCase().includes(searchQuery.toLowerCase()),
+        doctor.name.toLowerCase().includes(q.toLowerCase()) ||
+        doctor.specialty.toLowerCase().includes(q.toLowerCase()) ||
+        doctor.hospital.toLowerCase().includes(q.toLowerCase()) ||
+        doctor.location.toLowerCase().includes(q.toLowerCase()),
     )
     
     // Fallback: Generate mock doctors for all-India support if no local matches found
-    if (results.length === 0 && searchQuery.trim().length > 1) {
-      results = generateMockDoctors(searchQuery.trim())
+    if (results.length === 0 && q.trim().length > 1) {
+      results = generateMockDoctors(q.trim())
     }
 
     setFilteredDoctors(results)
@@ -770,15 +797,36 @@ export default function DoctorsPage() {
       >
         <motion.header variants={fadeIn} className="space-y-3">
           <h1 className="text-[26px] font-[450] text-[#17191c] tracking-[-0.23px]">Doctors & Hospitals</h1>
-          <div className="flex gap-2">
-            <Input
-              placeholder="Search doctors by specialty or city..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="flex-1"
-              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-            />
-            <Button onClick={handleSearch} disabled={isSearching}>
+          <div className="flex gap-2 relative w-full">
+            <div className="flex-1 relative">
+              <Input
+                placeholder="Search doctors by specialty or city..."
+                value={searchQuery}
+                onChange={(e) => onChangeQuery(e.target.value)}
+                className="w-full"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    setSuggestions([])
+                    handleSearch()
+                  }
+                }}
+              />
+              {suggestions.length > 0 && (
+                <div className="absolute z-10 mt-2 w-full rounded-md border bg-white shadow">
+                  {suggestions.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      className="w-full text-left px-3 py-2 hover:bg-[#fafafb] text-sm"
+                      onClick={() => pickSuggestion(s)}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <Button onClick={() => handleSearch()} disabled={isSearching}>
               {isSearching ? (
                 <>
                   <Search className="h-4 w-4 mr-2 animate-spin" />
@@ -824,7 +872,7 @@ export default function DoctorsPage() {
 
         {/* Specialties Section */}
         <div className="mb-8">
-          <h3 className="text-[44px] font-normal font-serif text-[#17191c] tracking-[-0.66px] mb-6">Browse by Specialty</h3>
+          <h3 className="text-2xl sm:text-3xl md:text-[44px] font-normal font-serif text-[#17191c] tracking-[-0.66px] mb-6">Browse by Specialty</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {specialties.map((specialty) => {
               const isSelected = selectedSpecialty === specialty.name;
