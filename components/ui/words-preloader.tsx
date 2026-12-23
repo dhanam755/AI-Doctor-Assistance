@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/lib/utils";
 
 const words = [
   "Hello",
@@ -16,11 +15,6 @@ const words = [
   "Bonjour",
   "Welcome to AI Doctor Assistance"
 ];
-
-const opacity = {
-  initial: { opacity: 0 },
-  enter: { opacity: 0.75, transition: { duration: 1, delay: 0.2 } },
-};
 
 const slideUp = {
   initial: { top: 0 },

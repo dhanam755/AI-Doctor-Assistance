@@ -10,69 +10,73 @@
 
 @layer base {
   :root {
-    /* === Steep Design System — Mapped to shadcn/ui semantic tokens === */
-    /* Background: Paper White */
-    --background: 0 0% 100%;
-    /* Foreground: Ink Black */
-    --foreground: 220 7% 10%;
+    /* === Unified Commercial Healthcare Design System === */
+    /* Background: Clean Hospital White & Soft Slate */
+    --background: 210 40% 98%;
+    /* Foreground: Dark Navy */
+    --foreground: 222 47% 11%;
 
-    /* Card: Mist Gray surface */
-    --card: 240 3% 95%;
-    --card-foreground: 220 7% 10%;
+    /* Card: Paper White */
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
 
-    /* Popover: Paper White elevated */
+    /* Popover: Elevated White */
     --popover: 0 0% 100%;
-    --popover-foreground: 220 7% 10%;
+    --popover-foreground: 222 47% 11%;
 
-    /* Primary: Ink Black (filled buttons, CTAs) */
-    --primary: 220 7% 10%;
+    /* Primary: Professional Healthcare Blue (#0369a1) */
+    --primary: 201 96% 32%;
     --primary-foreground: 0 0% 100%;
 
-    /* Secondary: Mist Gray */
-    --secondary: 240 3% 95%;
-    --secondary-foreground: 220 7% 10%;
+    /* Secondary: Calm Clinical Teal Tint */
+    --secondary: 175 64% 96%;
+    --secondary-foreground: 175 77% 26%;
 
-    /* Muted: Fog White */
-    --muted: 240 5% 98%;
-    --muted-foreground: 222 4% 50%;
+    /* Muted: Light Neutral Surface */
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
 
-    /* Accent: Blush Peach */
-    --accent: 25 89% 90%;
-    --accent-foreground: 14 57% 23%;
+    /* Accent: Calm Teal (#0f766e tint) */
+    --accent: 175 64% 96%;
+    --accent-foreground: 175 77% 26%;
 
-    /* Destructive stays red for emergency use */
+    /* Destructive stays accessible crimson for emergency alerts */
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    /* Border: Hairline neutral */
-    --border: 0 0% 93%;
-    --input: 0 0% 93%;
-    --ring: 220 7% 10%;
+    /* Border: Subtle Slate Hairline (#e2e8f0) */
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 201 96% 32%;
 
-    /* Radius: Steep 24px cards */
-    --radius: 1.5rem;
+    /* Radius: Commercial 16px cards */
+    --radius: 1rem;
 
-    /* Sidebar mapped to Steep surfaces */
-    --sidebar-background: 240 5% 98%;
-    --sidebar-foreground: 220 7% 10%;
-    --sidebar-primary: 220 7% 10%;
+    /* Sidebar mapped to unified healthcare palette */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 201 96% 32%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 25 89% 90%;
-    --sidebar-accent-foreground: 14 57% 23%;
-    --sidebar-border: 0 0% 93%;
-    --sidebar-ring: 220 7% 10%;
+    --sidebar-accent: 175 64% 96%;
+    --sidebar-accent-foreground: 175 77% 26%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 201 96% 32%;
 
-    /* === Steep Raw Color Tokens === */
-    --color-ink-black: #17191c;
+    /* === Unified Semantic Color Tokens === */
+    --color-ink-black: #0f172a;
     --color-paper-white: #ffffff;
-    --color-mist-gray: #f2f2f3;
-    --color-fog-white: #fafafb;
-    --color-slate-gray: #777b86;
-    --color-ash-gray: #979799;
-    --color-smoke-gray: #a3a6af;
-    --color-blush-peach: #fbe1d1;
-    --color-sienna-brown: #5d2a1a;
-    --color-border: #ececec;
+    --color-mist-gray: #f1f5f9;
+    --color-fog-white: #f8fafc;
+    --color-slate-gray: #475569;
+    --color-ash-gray: #64748b;
+    --color-smoke-gray: #94a3b8;
+    --color-healthcare-blue: #0369a1;
+    --color-healthcare-blue-bright: #0284c7;
+    --color-calm-teal: #0f766e;
+    --color-teal-tint: #f0fdfa;
+    --color-blush-peach: #f0f9ff;
+    --color-sienna-brown: #0369a1;
+    --color-border: #e2e8f0;
 
     /* === Steep Typography === */
     --font-signifier: 'Source Serif 4', Georgia, 'Times New Roman', ui-serif, serif;
@@ -167,35 +171,35 @@
     --tracking-display-dala: -4.52px;
   }
 
-  /* Dark mode mirrors light — Steep is light-only */
+  /* Light healthcare surface mirrors consistently */
   .dark {
-    --background: 0 0% 100%;
-    --foreground: 220 7% 10%;
-    --card: 240 3% 95%;
-    --card-foreground: 220 7% 10%;
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 220 7% 10%;
-    --primary: 220 7% 10%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 201 96% 32%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 3% 95%;
-    --secondary-foreground: 220 7% 10%;
-    --muted: 240 5% 98%;
-    --muted-foreground: 222 4% 50%;
-    --accent: 25 89% 90%;
-    --accent-foreground: 14 57% 23%;
+    --secondary: 175 64% 96%;
+    --secondary-foreground: 175 77% 26%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 175 64% 96%;
+    --accent-foreground: 175 77% 26%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 93%;
-    --input: 0 0% 93%;
-    --ring: 220 7% 10%;
-    --sidebar-background: 240 5% 98%;
-    --sidebar-foreground: 220 7% 10%;
-    --sidebar-primary: 220 7% 10%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 201 96% 32%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 201 96% 32%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 25 89% 90%;
-    --sidebar-accent-foreground: 14 57% 23%;
-    --sidebar-border: 0 0% 93%;
-    --sidebar-ring: 220 7% 10%;
+    --sidebar-accent: 175 64% 96%;
+    --sidebar-accent-foreground: 175 77% 26%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 201 96% 32%;
   }
 }
 

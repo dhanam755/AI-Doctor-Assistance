@@ -7,11 +7,17 @@ import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
 import json
+import os
 import sqlite3
+import sys
+import tempfile
 from typing import Dict, List, Tuple, Optional
 
 class MedicalDataProcessor:
-    def __init__(self, db_path: str = "medical_data.db"):
+    def __init__(self, db_path: Optional[str] = None):
+        if db_path is None:
+            default_path = os.path.join(tempfile.gettempdir(), "ai_doctor_medical_data.db")
+            db_path = default_path
         self.db_path = db_path
         self.init_database()
         
@@ -332,10 +338,18 @@ class MedicalDataProcessor:
         return metrics
 
 def main():
-    """Example usage of Medical Data Processor"""
+    """Run processor from piped stdin JSON (API mode) or standalone demo."""
     processor = MedicalDataProcessor()
-    
-    # Example patient data
+
+    if not sys.stdin.isatty():
+        raw_input = sys.stdin.read().strip()
+        if raw_input:
+            patient_data = json.loads(raw_input)
+            patient_id = str(patient_data.get("patient_id", "anonymous"))
+            report = processor.generate_health_report(patient_id, patient_data)
+            print(json.dumps(report))
+            return
+
     patient_data = {
         'age': 45,
         'bmi': 28.5,
@@ -347,12 +361,8 @@ def main():
         'family_history': ['heart_disease', 'diabetes'],
         'current_medications': ['Aspirin', 'Metformin']
     }
-    
-    # Generate health report
+
     report = processor.generate_health_report("patient_001", patient_data)
-    
-    print("Health Risk Assessment Report")
-    print("=" * 50)
     print(json.dumps(report, indent=2))
 
 if __name__ == "__main__":

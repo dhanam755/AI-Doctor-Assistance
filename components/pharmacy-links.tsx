@@ -1,8 +1,9 @@
 "use client"
 
 import React, { useEffect, useState } from "react"
-import { ExternalLink } from "lucide-react"
+import { ExternalLink, AlertTriangle } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/components/language-provider"
 
 interface PharmacyLinksProps {
   medicineName: string
@@ -88,6 +89,7 @@ const instantDeliveryApps: Pharmacy[] = [
 ]
 
 export function PharmacyLinks({ medicineName, genericName }: PharmacyLinksProps) {
+  const { language, t } = useLanguage()
   const [isMobile, setIsMobile] = useState(false)
   const [showInstant, setShowInstant] = useState(false)
 
@@ -137,7 +139,11 @@ export function PharmacyLinks({ medicineName, genericName }: PharmacyLinksProps)
               <div className="flex flex-col">
                 <span className="font-semibold text-foreground">{pharmacy.name}</span>
                 <span className="text-xs text-muted-foreground">
-                  {isMobile && pharmacy.appScheme ? "Open App" : "Search on Web"}
+                  {isMobile && pharmacy.appScheme
+                    ? language === "ta"
+                      ? "செயலியில் திற"
+                      : "Open App"
+                    : `${t.pharmacy.searchOnPrefix} ${pharmacy.name}`}
                 </span>
               </div>
             </div>
@@ -149,18 +155,20 @@ export function PharmacyLinks({ medicineName, genericName }: PharmacyLinksProps)
         <button
           onClick={() => setShowInstant(!showInstant)}
           className={cn(
-            "flex items-center justify-between p-4 bg-gradient-to-r from-orange-50 to-purple-50 hover:from-orange-100 hover:to-purple-100 rounded-xl border border-orange-100 transition-all hover:shadow-md group text-left",
-            showInstant && "ring-2 ring-orange-200"
+            "flex items-center justify-between p-4 bg-[#fafafb] hover:bg-[#f2f2f3] rounded-xl border border-[#ececec] transition-all hover:shadow-xs group text-left",
+            showInstant && "ring-2 ring-[#17191c]/20 bg-white"
           )}
         >
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full flex items-center justify-center bg-gradient-to-br from-orange-400 to-purple-500 text-white shadow-sm overflow-hidden p-2">
+            <div className="w-12 h-12 rounded-full flex items-center justify-center bg-[#17191c] text-white shadow-xs overflow-hidden p-2">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-6 h-6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
             </div>
             <div className="flex flex-col">
-              <span className="font-semibold text-foreground">Instant Delivery</span>
+              <span className="font-semibold text-foreground">
+                {language === "ta" ? "விரைவு விநியோக செயலிகள்" : "Instant Delivery Apps"}
+              </span>
               <span className="text-xs text-muted-foreground">
-                10-20 mins delivery
+                {language === "ta" ? "வெளி இணைப்புகள் (இருப்பு சரிபார்க்கப்படவில்லை)" : "External links (stock not verified)"}
               </span>
             </div>
           </div>
@@ -218,9 +226,13 @@ export function PharmacyLinks({ medicineName, genericName }: PharmacyLinksProps)
         </div>
       )}
       
-      <p className="text-xs text-muted-foreground text-center italic mt-4">
-        * Prices may vary. We do not sell medicines directly.
-      </p>
+      <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-950 flex items-start gap-2 mt-4">
+        <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+        <div>
+          <p className="font-medium">{t.pharmacy.disclaimerTitle}</p>
+          <p className="mt-0.5">{t.pharmacy.disclaimerBody} {t.pharmacy.stockNote}</p>
+        </div>
+      </div>
     </div>
   )
 }

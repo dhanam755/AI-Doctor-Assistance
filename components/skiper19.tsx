@@ -1,14 +1,10 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useTransform, type MotionValue } from "framer-motion";
 import React, { useRef } from "react";
 
 export const Skiper19 = () => {
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"]
-  });
 
   return (
     <section
@@ -33,7 +29,7 @@ export const LinePath = ({
   scrollYProgress,
 }: {
   className: string;
-  scrollYProgress: any;
+  scrollYProgress: MotionValue<number>;
 }) => {
   const pathLength = useTransform(scrollYProgress, [0, 1], [0, 1]);
 

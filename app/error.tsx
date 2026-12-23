@@ -2,8 +2,10 @@
 
 import { useEffect } from "react"
 import Link from "next/link"
-import { AnimatedGenerateButton } from "@/components/ui/animated-generate-button"
-import "./error-tv.css"
+import { RefreshCw, ShieldAlert, Home } from "lucide-react"
+import { Navbar } from "@/components/navbar"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
 
 export default function Error({
   error,
@@ -17,93 +19,42 @@ export default function Error({
   }, [error])
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center p-4">
-      <div className="main_wrapper scale-75 md:scale-100">
-        <div className="main">
-          <div className="antenna">
-            <div className="antenna_shadow"></div>
-            <div className="a1"></div>
-            <div className="a1d"></div>
-            <div className="a2"></div>
-            <div className="a2d"></div>
-            <div className="a_base"></div>
-          </div>
-          <div className="tv">
-            <div className="cruve">
-              <svg
-                className="curve_svg"
-                version="1.1"
-                xmlns="http://www.w3.org/2000/svg"
-                xmlnsXlink="http://www.w3.org/1999/xlink"
-                viewBox="0 0 189.929 189.929"
-                xmlSpace="preserve"
-              >
-                <path
-                  d="M70.343,70.343c-30.554,30.553-44.806,72.7-39.102,115.635l-29.738,3.951C-5.442,137.659,11.917,86.34,49.129,49.13
-              C86.34,11.918,137.664-5.445,189.928,1.502l-3.95,29.738C143.041,25.54,100.895,39.789,70.343,70.343z"
-                ></path>
-              </svg>
+    <div className="min-h-screen bg-[#f8fafc] flex flex-col">
+      <Navbar />
+      <main className="flex-1 flex items-center justify-center p-4">
+        <Card className="w-full max-w-lg border border-[#e2e8f0] bg-white rounded-2xl shadow-xs">
+          <CardHeader className="text-center space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-[#fff1f2] border border-[#fecdd3] text-[#be123c] flex items-center justify-center mx-auto">
+              <ShieldAlert className="h-6 w-6" />
             </div>
-            <div className="display_div">
-              <div className="screen_out">
-                <div className="screen_out1">
-                  <div className="screen">
-                    <span className="notfound_text"> ERROR</span>
-                  </div>
-                  <div className="screenM">
-                    <span className="notfound_text"> ERROR</span>
-                  </div>
-                </div>
-              </div>
+            <CardTitle className="text-2xl font-serif font-normal text-[#0f172a]">
+              Service Temporarily Interrupted
+            </CardTitle>
+            <CardDescription className="text-sm text-[#475569]">
+              We encountered an unexpected error while loading this clinical view. Your saved records remain safe.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4 text-center">
+            {error?.message && (
+              <p className="text-xs text-[#64748b] bg-[#f8fafc] border border-[#e2e8f0] rounded-xl px-3 py-2">
+                {error.message}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <Button type="button" onClick={() => reset()} className="rounded-full px-6">
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Try Again
+              </Button>
+              <Link href="/">
+                <Button type="button" variant="outline" className="rounded-full px-6">
+                  <Home className="h-4 w-4 mr-2" />
+                  Return Home
+                </Button>
+              </Link>
             </div>
-            <div className="lines">
-              <div className="line1"></div>
-              <div className="line2"></div>
-              <div className="line3"></div>
-            </div>
-            <div className="buttons_div">
-              <div className="b1"><div></div></div>
-              <div className="b2"></div>
-              <div className="speakers">
-                <div className="g1">
-                  <div className="g11"></div>
-                  <div className="g12"></div>
-                  <div className="g13"></div>
-                </div>
-                <div className="g"></div>
-                <div className="g"></div>
-              </div>
-            </div>
-          </div>
-          <div className="bottom">
-            <div className="base1"></div>
-            <div className="base2"></div>
-            <div className="base3"></div>
-          </div>
-        </div>
-        <div className="text_404">
-          <div className="text_4041">5</div>
-          <div className="text_4042">0</div>
-          <div className="text_4043">0</div>
-        </div>
-      </div>
-      
-      <div className="mt-8 text-center space-y-6">
-        <h2 className="text-2xl font-serif text-[#17191c]">Something went wrong</h2>
-        <p className="text-[#777b86] max-w-md mx-auto">{error.message || "An unexpected error occurred."}</p>
-        <div className="flex items-center justify-center space-x-4">
-          <AnimatedGenerateButton 
-            onClick={() => reset()}
-            text="Try Again"
-            loadingText="Try Again"
-          />
-          <Link href="/">
-            <button className="border border-[#17191c] text-[#17191c] px-6 py-2 rounded-full hover:bg-gray-50 transition-colors">
-              Return Home
-            </button>
-          </Link>
-        </div>
-      </div>
+          </CardContent>
+        </Card>
+      </main>
     </div>
   )
 }

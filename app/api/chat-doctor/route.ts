@@ -1,31 +1,65 @@
 import { NextResponse } from "next/server"
-import { generateText } from "ai"
-import { openai } from "@ai-sdk/openai"
+import { generateText, type LanguageModel } from "ai"
+import { createOpenAI } from "@ai-sdk/openai"
 import { createGoogleGenerativeAI } from "@ai-sdk/google"
+import {
+  detectEmergency,
+  EMERGENCY_NUMBERS_GUIDANCE,
+  EMERGENCY_SAFETY_DISCLAIMER,
+  type EmergencyResult,
+} from "@/lib/emergency-detector"
+import {
+  DEFAULT_GEMINI_MODEL,
+  formatAiFailureStatus,
+  generateWithTimeoutAndFallback,
+  resolveAiProviderConfigs,
+  sanitizeAiError,
+  type AiProviderConfig,
+} from "@/lib/ai-provider"
+import {
+  checkRateLimit,
+  getClientIdentifier,
+  readJsonBodyWithLimit,
+  validateChatPayload,
+} from "@/lib/api-security"
 
-function getFallbackResponse(userMessage: string): string {
-  const message = userMessage.toLowerCase()
+function buildCriticalEmergencyReply(emergency: EmergencyResult): string {
+  const detectedList = emergency.keywords.length > 0 ? emergency.keywords.join(", ") : "emergency symptoms"
+  return `🚨 **POTENTIAL MEDICAL EMERGENCY DETECTED** 🚨
 
-  // Emergency keywords
-  if (
-    message.includes("chest pain") ||
-    message.includes("heart attack") ||
-    message.includes("difficulty breathing")
-  ) {
-    return `🚨 **MEDICAL EMERGENCY DETECTED** 🚨
-
-If you're experiencing chest pain or difficulty breathing:
+You mentioned **${detectedList}**, which may require immediate emergency medical care.
 
 **IMMEDIATE ACTIONS:**
-- Call **102** (Ambulance) or **108** (Emergency Services) RIGHT NOW
-- Stop all activity and sit down
-- If you have aspirin (e.g., Disprin) and are not allergic, chew one tablet
-- Do NOT drive yourself to the hospital
-- Stay calm and breathe slowly
+- Call **112** (India's unified emergency helpline) RIGHT NOW or go to the nearest hospital emergency department.
+- Regional numbers **108** (emergency ambulance) and **102** (ambulance/maternal services) may also operate depending on your state or district — dial **112** if unsure or unavailable.
+- Stop all physical activity and sit or lie down safely.
+- Do **NOT** drive yourself to the hospital.
+- Do **NOT** wait for an AI chat response or take unprescribed medication during a suspected emergency.
 
-**This could be a heart attack or other serious condition requiring immediate medical attention.**
+*Note: ${EMERGENCY_SAFETY_DISCLAIMER}*`
+}
 
-Please call emergency services immediately. Do not delay!`
+function getFallbackResponse(userMessage: string, emergency?: EmergencyResult): string {
+  const checkedEmergency = emergency ?? detectEmergency(userMessage)
+  if (checkedEmergency.level === "critical") {
+    return buildCriticalEmergencyReply(checkedEmergency)
+  }
+
+  const message = userMessage.toLowerCase()
+
+  if (checkedEmergency.level === "warning") {
+    return `⚠️ **Urgent Medical Caution**
+
+${checkedEmergency.message}
+
+**Recommended Next Steps:**
+- Seek prompt evaluation from a qualified doctor or urgent care clinic.
+- If your symptoms are sudden, severe, or worsening, call **112** immediately (regional **108 / 102** services may also apply depending on your state/district).
+- Avoid self-medicating until a clinician has assessed these warning signs.
+
+Can you share when these symptoms started and whether they are getting worse?
+
+*Note: ${EMERGENCY_SAFETY_DISCLAIMER}*`
   }
 
   // Diabetes/blood sugar
@@ -41,7 +75,7 @@ Please call emergency services immediately. Do not delay!`
 - Do not exercise if ketones are present.
 - Continue your prescribed medications (like Metformin/Glycomet or Insulin) as directed.
 
-**Red Flags (Go to ER or Call 108):**
+**Red Flags (Go to ER or Call 112; 108/102 may vary by state/district):**
 - Confusion, extreme drowsiness, or passing out.
 - Fruity-smelling breath, vomiting, or deep rapid breathing.
 
@@ -57,7 +91,7 @@ When did you last check your blood sugar, and what was the reading?`
 - Practice deep, slow breathing (inhale for 4s, exhale for 6s).
 - Do not suddenly stop or double your prescribed medicines (like Amlodipine or Telmisartan/Telma) without doctor approval.
 
-**Red Flags (Seek Immediate Care / Call 108):**
+**Red Flags (Seek Immediate Care / Call 112; 108/102 may vary by state/district):**
 - BP reading above 180/120.
 - Severe chest pain, shortness of breath, or back pain.
 - Numbness, weakness, vision changes, or difficulty speaking (signs of stroke).
@@ -74,7 +108,7 @@ Can you share your latest blood pressure reading and any other symptoms you feel
 - Avoid the suspected allergen (dust, pollen, pet dander).
 - Use a cold compress on itchy areas.
 
-**Severe Reactions / Anaphylaxis (🚨 Call 108 IMMEDIATELY):**
+**Severe Reactions / Anaphylaxis (🚨 Call 112 IMMEDIATELY; 108/102 may vary by region):**
 - Swelling of face, lips, tongue, or throat.
 - Difficulty breathing or swallowing.
 - Dizziness, fainting, or sudden drop in blood pressure.
@@ -200,7 +234,7 @@ Which joint is bothering you, and is the pain worse in the morning?`
 - Use your rescue inhaler (e.g., **Asthalin/Salbutamol**) immediately (2 puffs, wait 1 minute between puffs).
 - Loosen tight clothing.
 
-**🚨 Medical Emergency (Call 108 / Go to ER if):**
+**🚨 Medical Emergency (Call 112 / Go to ER immediately; 108/102 vary by region):**
 - Inhaler doesn't help after 10-15 minutes.
 - Severe difficulty breathing (struggling to speak in full sentences).
 - Lips or face turning blue.
@@ -319,7 +353,7 @@ Can you tell me the child's age, weight, and their exact symptoms?`
 - Persistent vomiting
 - Signs of dehydration
 
-**Call 102 or 108 if you experience severe symptoms.**
+**Call 112 immediately for severe symptoms (regional 108/102 availability varies by state/district).**
 
 Would you like to tell me more about your fever? Are you also experiencing chills or body ache?`
   }
@@ -342,7 +376,7 @@ Would you like to tell me more about your fever? Are you also experiencing chill
 - Headache with vision changes, numbness, or confusion
 - Headache after a head injury
 
-**Call 102 or 108 for severe symptoms.**
+**Call 112 immediately for severe symptoms (regional 108/102 availability varies by state/district).**
 
 Can you describe your headache in more detail? When did it start and is it throbbing or a dull ache?`
   }
@@ -364,7 +398,7 @@ Can you describe your headache in more detail? When did it start and is it throb
 - High fever with abdominal pain
 - Pain in lower right abdomen (possible appendicitis)
 
-**Call 102 or 108 for severe symptoms.**
+**Call 112 immediately for severe symptoms (regional 108/102 availability varies by state/district).**
 
 Where exactly is the pain located and how long have you had it?`
   }
@@ -409,7 +443,7 @@ How long have you had the cough? Is it dry or are you producing phlegm?`
 - DO NOT use earbuds/Q-tips to clean inside.
 - Seek medical care if there is fluid discharge or high fever.
 
-**Call 102 or 108 for emergencies.**
+**Call 112 immediately for emergencies (regional 108/102 availability varies by state/district).**
 
 Can you provide more details about your ear or eye discomfort?`
   }
@@ -445,9 +479,9 @@ I'm here to help you with:
 
 **⚠️ Important:** I provide information only, not medical diagnosis. Always consult qualified healthcare professionals for proper medical care.
 
-**🚨 For emergencies, call:**
-- **102** - Ambulance
-- **108** - Emergency Services
+**🚨 For emergencies in India:**
+- **112** - Unified National Emergency Helpline
+- **108 / 102** - Regional ambulance/emergency services (availability varies by state/district)
 
 **How can I help you today?**
 Please describe your symptoms, ask about a health condition, or get advice on when to see a doctor.`
@@ -522,7 +556,7 @@ Did this pain start after physical activity, or did it begin with a fever/chills
 - Stay hydrated and avoid caffeine or heavy meals
 - If you have an antacid (like Digene), try it in case it is acidity/gas
 
-**🚨 RED FLAGS (Call 108 IMMEDIATELY if you have):**
+**🚨 RED FLAGS (Call 112 IMMEDIATELY if you have; 108/102 vary by state/district):**
 - Severe or crushing chest pain
 - Pain radiating to your left arm, jaw, or back
 - Shortness of breath, sweating, or dizziness
@@ -568,8 +602,8 @@ While I can't give a specific diagnosis for this right now, I want to help you f
 If you experience any sudden, severe symptoms, difficulty breathing, or unbearable pain, please seek immediate medical attention.
 
 **Emergency Contacts (India):**
-- **102** (Ambulance)
-- **108** (Emergency Services)
+- **112** (Unified National Emergency Helpline)
+- **108 / 102** (Regional ambulance services — availability varies by state/district)
 
 Please let me know more details so I can assist you better.`
 }
@@ -579,73 +613,87 @@ export async function POST(req: Request) {
   let fallbackMsg = "hello"
 
   try {
-    const body = await req.json().catch(() => ({}))
-
-    const rawMessage: unknown = (body as any)?.message
-    const rawHistory: unknown = (body as any)?.history ?? (body as any)?.chatHistory ?? []
-
-    if (typeof rawMessage !== "string" || rawMessage.trim().length === 0) {
-      console.warn("[chat-doctor] Invalid message payload")
-      return NextResponse.json({ error: "Message is required" }, { status: 400 })
+    const rate = checkRateLimit(`chat-doctor:${getClientIdentifier(req)}`, {
+      limit: 30,
+      windowMs: 60_000,
+    })
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          error: `Too many requests. Please wait ${rate.retryAfterSeconds}s before sending another message. ${EMERGENCY_NUMBERS_GUIDANCE}`,
+        },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+      )
     }
 
-    let message = rawMessage.trim()
+    const parsedBody = await readJsonBodyWithLimit(req, 32 * 1024)
+    if (!parsedBody.ok) {
+      return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status })
+    }
+
+    const validated = validateChatPayload(parsedBody.data)
+    if (!validated.ok) {
+      console.warn("[chat-doctor] Invalid request payload")
+      return NextResponse.json({ error: validated.error }, { status: 400 })
+    }
+
+    const { message, history } = validated.data
     fallbackMsg = message // Capture the actual user message for the fallback!
-    
-    if (message.length > 2000) {
-      return NextResponse.json({ error: "Message too long" }, { status: 400 })
+    const emergency = detectEmergency(message)
+
+    // Critical emergency bypass: return deterministic safety triage before any AI call
+    if (emergency.level === "critical") {
+      return NextResponse.json(
+        {
+          response: buildCriticalEmergencyReply(emergency),
+          aiStatus: "Emergency Triage",
+          emergency,
+        },
+        { status: 200 },
+      )
     }
-    message = message.replace(/<[^>]*>?/gm, '')
-    const history = Array.isArray(rawHistory) ? rawHistory : []
-    const openaiKey = process.env.OPENAI_API_KEY
-    const googleKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY
-    if (!openaiKey && !googleKey) {
-      return NextResponse.json({ response: getFallbackResponse(fallbackMsg) })
+
+    const providers = resolveAiProviderConfigs(process.env, {
+      openaiModel: "gpt-4o-mini",
+      googleModel: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
+    })
+
+    if (providers.length === 0) {
+      return NextResponse.json({
+        response: getFallbackResponse(fallbackMsg, emergency),
+        aiStatus: "Offline Fallback Mode",
+        emergency,
+      })
     }
 
     console.log("[chat-doctor] Incoming", {
-      hasOpenAI: Boolean(openaiKey),
-      hasGoogle: Boolean(googleKey),
+      providers: providers.map((p) => p.provider),
       messageLen: message.length,
       historyLen: history.length,
     })
 
-    const hasOpenAI = Boolean(openaiKey)
-    const hasGoogle = Boolean(googleKey)
-
     // Build short conversation context
     const conversation = history
       .slice(-8)
-      .map((m: any) => {
-        const role = m?.type ?? m?.role
-        const content = typeof m?.content === "string" ? m.content : ""
-        return `${role === "user" ? "User" : "Assistant"}: ${content}`
-      })
+      .map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`)
       .join("\n")
 
-    // Choose model (OpenAI preferred)
-    let aiStatus = "Google"
-    let model: any
-    if (hasOpenAI) {
-      model = openai("gpt-4o-mini") as any
-      aiStatus = "OpenAI"
-    } else {
-      const google = createGoogleGenerativeAI({ apiKey: googleKey })
-      model = google("gemini-2.0-flash")
-      aiStatus = "Google"
-    }
-    console.log("[chat-doctor] Using provider", { aiStatus })
-
     const systemPrompt = [
-      "You are 'Dr. AI', a board-certified physician.",
-      "Your tone must be clinical, empathetic, authoritative, and interactive.",
+      "You are 'Dr. AI', an educational virtual medical information assistant (not a replacement for a real clinician).",
+      "Your tone must be clinical, empathetic, cautious, and interactive.",
       "Always ask 1 or 2 follow-up questions to understand the patient's symptoms better.",
-      "Consider differential diagnoses and present them clearly.",
-      "Recommend when to see a specialist if symptoms are concerning.",
-      "When suggesting over-the-counter medications, include common Indian medicine brands (e.g., Dolo 650, Crocin, Digene, Gelusil, Volini, Cetirizine, Electral).",
-      "Always include Indian emergency numbers (102/108) in your sign-off when relevant.",
+      "Do NOT diagnose definitively or invent numeric probabilities or confidence percentages.",
+      "Pay careful attention to negated symptoms (e.g., 'no chest pain') and never treat negated symptoms as present.",
+      "Recommend seeing a qualified doctor or specialist when symptoms are concerning.",
+      "When mentioning over-the-counter options for mild non-emergency symptoms, advise consulting a doctor or pharmacist and never suggest unprescribed emergency medications.",
+      `When emergencies are relevant, cite ${EMERGENCY_NUMBERS_GUIDANCE}`,
+      emergency.level === "warning"
+        ? `CAUTION: Urgent or uncertain warning keywords were detected (${emergency.keywords.join(", ")}). Prioritize prompt medical evaluation and advise calling 112 immediately if symptoms worsen.`
+        : "",
       "Do not hallucinate conditions without proper basis.",
-    ].join(" ")
+    ]
+      .filter(Boolean)
+      .join(" ")
 
     const fewShot = `
 Example Interaction:
@@ -673,39 +721,79 @@ Please let me know so I can help you further!
 Format your answers logically, similarly to the example above. Ensure you use markdown (bold, lists, emojis).
     `.trim()
 
+    const createModel = (config: AiProviderConfig): LanguageModel => {
+      if (config.provider === "OpenAI") {
+        const openaiClient = createOpenAI({ apiKey: config.apiKey })
+        return openaiClient(config.modelId) as LanguageModel
+      }
+      const google = createGoogleGenerativeAI({ apiKey: config.apiKey })
+      return google(config.modelId) as LanguageModel
+    }
+
     const genStart = Date.now()
-    const { text } = await generateText({
-      model,
+    const generation = await generateWithTimeoutAndFallback({
+      providers,
+      createModel,
+      generateFn: ({ model, system, prompt, abortSignal, maxOutputTokens }) =>
+        generateText({ model, system, prompt, abortSignal, maxOutputTokens }),
       system: systemPrompt,
       prompt: `${conversation ? conversation + "\n" : ""}${fewShot}\n\nUser: ${message}\nAssistant:`,
+      timeoutMs: 15000,
+      maxOutputTokens: 900,
     })
-    const genMs = Date.now() - genStart
-    console.log("[chat-doctor] generateText OK", { ms: genMs, chars: text?.length ?? 0 })
 
+    if (!generation.text) {
+      const errorCode = generation.errorCode ?? "UNKNOWN_ERROR"
+      console.warn("[chat-doctor] Falling back to offline mode", {
+        errorCode,
+        timedOut: generation.timedOut,
+        reason: generation.errorReason,
+      })
+      return NextResponse.json(
+        {
+          response: getFallbackResponse(fallbackMsg, emergency),
+          aiStatus: formatAiFailureStatus(errorCode, "offline-chat"),
+          aiErrorCode: errorCode,
+          emergency,
+        },
+        { status: 200 },
+      )
+    }
+
+    const genMs = Date.now() - genStart
     const totalMs = Date.now() - reqStart
-    console.log("[chat-doctor] Completed", { aiStatus, totalMs })
+    console.log("[chat-doctor] Completed", {
+      aiStatus: generation.provider,
+      model: generation.modelId,
+      genMs,
+      totalMs,
+      chars: generation.text.length,
+    })
 
     return NextResponse.json(
       {
-        response: text,
-        aiStatus,
+        response: generation.text,
+        aiStatus: generation.provider || "AI",
+        emergency,
       },
       { status: 200 },
     )
-  } catch (err: any) {
+  } catch (err: unknown) {
     const totalMs = Date.now() - reqStart
+    const sanitized = sanitizeAiError(err)
     console.error("[chat-doctor] Error", {
       totalMs,
-      name: err?.name,
-      message: err?.message,
-      stack: err?.stack?.split("\\n")?.slice(0, 3)?.join(" | "),
+      code: sanitized.code,
+      message: sanitized.message,
     })
-    
-    // In case of API failure or timeout, fallbackMsg holds the user's message
+
+    const fallbackEmergency = detectEmergency(fallbackMsg)
     return NextResponse.json(
       {
-        response: getFallbackResponse(fallbackMsg),
-        aiStatus: "Offline Fallback Mode",
+        response: getFallbackResponse(fallbackMsg, fallbackEmergency),
+        aiStatus: formatAiFailureStatus(sanitized.code, "offline-chat"),
+        aiErrorCode: sanitized.code,
+        emergency: fallbackEmergency,
       },
       { status: 200 },
     )

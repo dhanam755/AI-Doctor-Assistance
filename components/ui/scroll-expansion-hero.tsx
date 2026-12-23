@@ -1,5 +1,6 @@
 "use client"
 import React, { useEffect, useRef, useState } from "react"
+import Image from "next/image"
 import { motion, useScroll, useTransform } from "framer-motion"
 import { cn } from "@/lib/utils"
 
@@ -29,7 +30,7 @@ export default function ScrollExpandMedia({ src, alt, className }: ScrollExpandM
     return (
       <div ref={containerRef} className={cn("relative w-full h-[60vh] flex items-center justify-center overflow-hidden", className)}>
         <div className="w-[80%] h-full rounded-3xl overflow-hidden relative">
-          <img src={src} alt={alt} className="object-cover w-full h-full" />
+          <Image src={src} alt={alt} fill unoptimized className="object-cover" />
         </div>
       </div>
     )
@@ -44,10 +45,12 @@ export default function ScrollExpandMedia({ src, alt, className }: ScrollExpandM
         }}
         className="w-full h-full relative overflow-hidden origin-center shadow-2xl"
       >
-        <img
+        <Image
           src={src}
           alt={alt}
-          className="object-cover w-full h-full absolute inset-0"
+          fill
+          unoptimized
+          className="object-cover"
         />
       </motion.div>
     </div>

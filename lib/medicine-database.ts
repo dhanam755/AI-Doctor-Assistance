@@ -1,22 +1,64 @@
+export type MedicineVerificationStatus = "verified_openfda" | "unverified_local"
+
 export interface Medicine {
   id: string
   name: string
   genericName: string
+  activeIngredients?: string
+  saltComposition?: string
   brand: string
   strength: string
   form: string
-  price: number
   manufacturer: string
   description: string
   uses: string[]
   sideEffects: string[]
+  warnings?: string[]
+  boxedWarning?: string
+  contraindications?: string[]
+  drugInteractions?: string[]
+  allergyWarnings?: string[]
+  pregnancyCaution?: string
   dosage: string
   precautions: string[]
+  storageInstructions?: string
   category: string
-  prescriptionRequired: boolean
-  availability: "In Stock" | "Out of Stock" | "Limited Stock"
+  prescriptionStatus: "Not verified" | "Prescription Required" | "OTC" | string
+  availability: "Not verified" | string
   conditions: string[]
   barcode: string
+  rxcui?: string
+  dailymedSetId?: string
+  lastUpdatedAt?: string
+  verificationStatus?: MedicineVerificationStatus
+  sourceLabel?: string
+  sourceUrl?: string
+}
+
+export interface FdaDrugLabel {
+  effective_time?: string
+  openfda?: {
+    brand_name?: string[]
+    generic_name?: string[]
+    substance_name?: string[]
+    route?: string[]
+    dosage_form?: string[]
+    manufacturer_name?: string[]
+    pharm_class_epc?: string[]
+    rxcui?: string[]
+    spl_set_id?: string[]
+  }
+  active_ingredient?: string[]
+  indications_and_usage?: string[]
+  adverse_reactions?: string[]
+  dosage_and_administration?: string[]
+  warnings?: string[]
+  boxed_warning?: string[]
+  contraindications?: string[]
+  drug_interactions?: string[]
+  do_not_use?: string[]
+  pregnancy_or_breast_feeding?: string[]
+  storage_and_handling?: string[]
 }
 
 export const medicineDatabase: Medicine[] = [
@@ -27,7 +69,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Alkem",
     strength: "40mg/30mg",
     form: "Capsule",
-    price: 155,
     manufacturer: "Alkem Laboratories Ltd",
     description: "Combination medicine used to treat gastroesophageal reflux disease (Acid reflux) and peptic ulcer disease",
     uses: ["Acid Reflux", "Heartburn", "Peptic Ulcer", "Nausea"],
@@ -35,10 +76,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 capsule once daily, preferably 30 minutes before breakfast",
     precautions: ["Avoid alcohol", "Take before food", "May cause dizziness"],
     category: "Antacid",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["acid reflux", "gerd", "acidity", "heartburn", "indigestion", "ulcer"],
-    barcode: "8901030022222",
+    barcode: "",
   },
   {
     id: "1",
@@ -47,7 +88,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Crocin",
     strength: "500mg",
     form: "Tablet",
-    price: 25,
     manufacturer: "GSK",
     description: "Pain reliever and fever reducer",
     uses: ["Fever", "Headache", "Body pain", "Toothache"],
@@ -55,10 +95,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1-2 tablets every 4-6 hours, max 8 tablets per day",
     precautions: ["Do not exceed recommended dose", "Avoid alcohol", "Consult doctor if pregnant"],
     category: "Analgesic",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["fever", "headache", "pain", "toothache", "body ache", "muscle pain"],
-    barcode: "8901030001234",
+    barcode: "",
   },
   {
     id: "2",
@@ -67,7 +107,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Brufen",
     strength: "400mg",
     form: "Tablet",
-    price: 45,
     manufacturer: "Abbott",
     description: "Anti-inflammatory pain reliever",
     uses: ["Pain", "Inflammation", "Fever", "Arthritis"],
@@ -75,10 +114,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet every 6-8 hours with food",
     precautions: ["Take with food", "Avoid if stomach ulcers", "Monitor blood pressure"],
     category: "NSAID",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["joint pain", "arthritis", "inflammation", "back pain", "muscle strain", "sports injury"],
-    barcode: "8901030002341",
+    barcode: "",
   },
   {
     id: "3",
@@ -87,7 +126,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Disprin",
     strength: "325mg",
     form: "Tablet",
-    price: 20,
     manufacturer: "Reckitt Benckiser",
     description: "Pain reliever and blood thinner",
     uses: ["Pain", "Fever", "Heart protection", "Stroke prevention"],
@@ -95,10 +133,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1-2 tablets every 4 hours for pain, 1 tablet daily for heart protection",
     precautions: ["Not for children under 16", "Take with food", "Monitor for bleeding"],
     category: "Analgesic",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["headache", "fever", "heart disease", "stroke prevention", "chest pain"],
-    barcode: "8901030003458",
+    barcode: "",
   },
   {
     id: "4",
@@ -107,7 +145,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Glycomet",
     strength: "500mg",
     form: "Tablet",
-    price: 85,
     manufacturer: "USV",
     description: "Diabetes medication to control blood sugar",
     uses: ["Type 2 Diabetes", "PCOS", "Insulin resistance"],
@@ -115,10 +152,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "500mg twice daily with meals",
     precautions: ["Monitor kidney function", "Take with food", "Regular blood sugar monitoring"],
     category: "Antidiabetic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["diabetes", "high blood sugar", "type 2 diabetes", "insulin resistance", "pcos"],
-    barcode: "8901030004565",
+    barcode: "",
   },
   {
     id: "5",
@@ -127,7 +164,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Amaryl",
     strength: "2mg",
     form: "Tablet",
-    price: 120,
     manufacturer: "Sanofi",
     description: "Sulfonylurea for diabetes management",
     uses: ["Type 2 Diabetes", "Blood sugar control"],
@@ -135,10 +171,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1-2mg once daily with breakfast",
     precautions: ["Monitor blood sugar", "Risk of hypoglycemia", "Regular meal timing"],
     category: "Antidiabetic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["diabetes", "type 2 diabetes", "high blood sugar", "diabetic control"],
-    barcode: "8901030005672",
+    barcode: "",
   },
   {
     id: "6",
@@ -147,7 +183,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Lantus",
     strength: "100 units/ml",
     form: "Injection",
-    price: 850,
     manufacturer: "Sanofi",
     description: "Long-acting insulin for diabetes",
     uses: ["Type 1 Diabetes", "Type 2 Diabetes", "Insulin therapy"],
@@ -155,10 +190,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "As prescribed by doctor, usually once daily",
     precautions: ["Proper injection technique", "Rotate injection sites", "Monitor blood sugar"],
     category: "Insulin",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["type 1 diabetes", "type 2 diabetes", "insulin dependent diabetes", "severe diabetes"],
-    barcode: "8901030006789",
+    barcode: "",
   },
   {
     id: "7",
@@ -167,7 +202,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Norvasc",
     strength: "5mg",
     form: "Tablet",
-    price: 95,
     manufacturer: "Pfizer",
     description: "Calcium channel blocker for hypertension",
     uses: ["High blood pressure", "Angina", "Coronary artery disease"],
@@ -175,10 +209,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "5-10mg once daily",
     precautions: ["Monitor blood pressure", "Rise slowly from sitting", "Regular heart checkups"],
     category: "Antihypertensive",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["high blood pressure", "hypertension", "angina", "chest pain", "heart disease"],
-    barcode: "8901030007896",
+    barcode: "",
   },
   {
     id: "8",
@@ -187,7 +221,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Envas",
     strength: "5mg",
     form: "Tablet",
-    price: 75,
     manufacturer: "Cadila",
     description: "ACE inhibitor for blood pressure control",
     uses: ["Hypertension", "Heart failure", "Kidney protection"],
@@ -195,10 +228,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "5-10mg twice daily",
     precautions: ["Monitor kidney function", "Check potassium levels", "Avoid salt substitutes"],
     category: "ACE Inhibitor",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["high blood pressure", "hypertension", "heart failure", "kidney disease"],
-    barcode: "8901030008903",
+    barcode: "",
   },
   {
     id: "9",
@@ -207,7 +240,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Tenormin",
     strength: "50mg",
     form: "Tablet",
-    price: 65,
     manufacturer: "AstraZeneca",
     description: "Beta-blocker for heart conditions",
     uses: ["High blood pressure", "Angina", "Heart rhythm disorders"],
@@ -215,10 +247,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "25-100mg once daily",
     precautions: ["Don't stop suddenly", "Monitor heart rate", "Caution in diabetes"],
     category: "Beta Blocker",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["high blood pressure", "angina", "heart rhythm problems", "palpitations"],
-    barcode: "8901030009010",
+    barcode: "",
   },
   {
     id: "10",
@@ -227,7 +259,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Asthalin",
     strength: "100mcg",
     form: "Inhaler",
-    price: 145,
     manufacturer: "Cipla",
     description: "Bronchodilator for asthma and COPD",
     uses: ["Asthma", "COPD", "Bronchospasm", "Wheezing"],
@@ -235,10 +266,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1-2 puffs every 4-6 hours as needed",
     precautions: ["Proper inhaler technique", "Rinse mouth after use", "Monitor heart rate"],
     category: "Bronchodilator",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["asthma", "wheezing", "shortness of breath", "copd", "bronchospasm", "cough"],
-    barcode: "8901030010127",
+    barcode: "",
   },
   {
     id: "11",
@@ -247,7 +278,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Montair",
     strength: "10mg",
     form: "Tablet",
-    price: 185,
     manufacturer: "Cipla",
     description: "Leukotriene receptor antagonist for asthma",
     uses: ["Asthma", "Allergic rhinitis", "Exercise-induced bronchospasm"],
@@ -255,10 +285,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "10mg once daily in the evening",
     precautions: ["Monitor for mood changes", "Not for acute asthma attacks", "Take consistently"],
     category: "Anti-asthmatic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["asthma", "allergic rhinitis", "runny nose", "sneezing", "allergies"],
-    barcode: "8901030011234",
+    barcode: "",
   },
   {
     id: "12",
@@ -267,7 +297,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Prilosec",
     strength: "20mg",
     form: "Capsule",
-    price: 125,
     manufacturer: "Dr. Reddy's",
     description: "Proton pump inhibitor for acid-related disorders",
     uses: ["GERD", "Peptic ulcers", "Acid reflux", "Gastritis"],
@@ -275,10 +304,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "20-40mg once daily before breakfast",
     precautions: ["Take before meals", "Long-term use monitoring", "Calcium absorption"],
     category: "PPI",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["acid reflux", "heartburn", "stomach pain", "gastritis", "ulcer", "gerd"],
-    barcode: "8901030012341",
+    barcode: "",
   },
   {
     id: "13",
@@ -287,7 +316,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Motilium",
     strength: "10mg",
     form: "Tablet",
-    price: 85,
     manufacturer: "Johnson & Johnson",
     description: "Antiemetic and prokinetic agent",
     uses: ["Nausea", "Vomiting", "Gastroparesis", "Bloating"],
@@ -295,10 +323,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "10mg three times daily before meals",
     precautions: ["Heart rhythm monitoring", "Avoid in liver disease", "Short-term use"],
     category: "Antiemetic",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["nausea", "vomiting", "stomach upset", "bloating", "gastroparesis"],
-    barcode: "8901030013458",
+    barcode: "",
   },
   {
     id: "14",
@@ -307,7 +335,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Imodium",
     strength: "2mg",
     form: "Capsule",
-    price: 95,
     manufacturer: "Johnson & Johnson",
     description: "Antidiarrheal medication",
     uses: ["Diarrhea", "IBS with diarrhea", "Traveler's diarrhea"],
@@ -315,10 +342,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "2mg after each loose stool, max 16mg per day",
     precautions: ["Don't use in bacterial infections", "Avoid in fever", "Short-term use only"],
     category: "Antidiarrheal",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["diarrhea", "loose stools", "ibs", "stomach upset", "traveler's diarrhea"],
-    barcode: "8901030014565",
+    barcode: "",
   },
   {
     id: "21",
@@ -327,7 +354,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Dolo",
     strength: "650mg",
     form: "Tablet",
-    price: 30,
     manufacturer: "Micro Labs",
     description: "Analgesic and antipyretic for fever and pain",
     uses: ["Fever", "Headache", "Body pain"],
@@ -335,10 +361,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet every 6-8 hours; do not exceed 4g/day acetaminophen",
     precautions: ["Avoid alcohol", "Check other meds for acetaminophen"],
     category: "Analgesic",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["fever", "headache", "body ache"],
-    barcode: "8901030021001",
+    barcode: "",
   },
   {
     id: "22",
@@ -347,7 +373,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Azithral",
     strength: "500mg",
     form: "Tablet",
-    price: 190,
     manufacturer: "Alembic",
     description: "Macrolide antibiotic",
     uses: ["Respiratory infections", "Skin infections"],
@@ -355,10 +380,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "500mg on day 1, then 250mg daily for 4 days (as advised)",
     precautions: ["Complete full course", "Drug interactions (QT prolongation)"],
     category: "Antibiotic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["bronchitis", "pneumonia", "skin infection"],
-    barcode: "8901030022002",
+    barcode: "",
   },
   {
     id: "23",
@@ -367,7 +392,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Augmentin",
     strength: "625mg",
     form: "Tablet",
-    price: 220,
     manufacturer: "GSK",
     description: "Broad-spectrum antibiotic combo",
     uses: ["Bacterial infections", "ENT infections"],
@@ -375,10 +399,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "As prescribed; usually twice daily",
     precautions: ["Take with food", "Complete the course"],
     category: "Antibiotic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["throat infection", "sinusitis", "uti"],
-    barcode: "8901030023003",
+    barcode: "",
   },
   {
     id: "24",
@@ -387,7 +411,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Cetzine",
     strength: "10mg",
     form: "Tablet",
-    price: 25,
     manufacturer: "GlaxoSmithKline",
     description: "Antihistamine for allergies",
     uses: ["Allergic rhinitis", "Urticaria"],
@@ -395,10 +418,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "10mg once daily",
     precautions: ["Caution with driving if drowsy"],
     category: "Antihistamine",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["allergy", "runny nose", "itching"],
-    barcode: "8901030024004",
+    barcode: "",
   },
   {
     id: "25",
@@ -407,7 +430,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Pantocid",
     strength: "40mg",
     form: "Tablet",
-    price: 110,
     manufacturer: "Sun Pharma",
     description: "Proton pump inhibitor for acid suppression",
     uses: ["GERD", "Acid reflux", "Gastritis"],
@@ -415,10 +437,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "40mg once daily before breakfast",
     precautions: ["Long-term monitoring (B12, magnesium)"],
     category: "PPI",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["acid reflux", "heartburn", "gerd"],
-    barcode: "8901030025005",
+    barcode: "",
   },
   {
     id: "26",
@@ -427,7 +449,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Atorlip",
     strength: "10mg",
     form: "Tablet",
-    price: 95,
     manufacturer: "Cipla",
     description: "Statin to reduce cholesterol",
     uses: ["Hyperlipidemia", "Cardiovascular risk reduction"],
@@ -435,10 +456,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "10-20mg once daily",
     precautions: ["Liver function monitoring", "Report muscle pain"],
     category: "Statin",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["high cholesterol", "cv risk"],
-    barcode: "8901030026006",
+    barcode: "",
   },
   {
     id: "27",
@@ -447,7 +468,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Levocet",
     strength: "5mg",
     form: "Tablet",
-    price: 30,
     manufacturer: "Torrent",
     description: "Non-sedating antihistamine",
     uses: ["Allergic rhinitis", "Chronic urticaria"],
@@ -455,10 +475,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "5mg once daily in evening",
     precautions: ["Caution while driving"],
     category: "Antihistamine",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["allergy", "sneezing", "itching"],
-    barcode: "8901030027007",
+    barcode: "",
   },
   {
     id: "28",
@@ -467,7 +487,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Losar",
     strength: "50mg",
     form: "Tablet",
-    price: 80,
     manufacturer: "Unichem",
     description: "ARB for hypertension",
     uses: ["Hypertension", "Kidney protection in diabetes"],
@@ -475,10 +494,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "50mg once daily",
     precautions: ["Monitor kidney function and potassium"],
     category: "Antihypertensive",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["hypertension", "kidney protection"],
-    barcode: "8901030028008",
+    barcode: "",
   },
   {
     id: "29",
@@ -487,7 +506,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Flagyl",
     strength: "400mg",
     form: "Tablet",
-    price: 60,
     manufacturer: "Pfizer",
     description: "Antibiotic/antiprotozoal",
     uses: ["GI infections", "Anaerobic infections"],
@@ -495,10 +513,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "As prescribed, often 2-3 times daily",
     precautions: ["Avoid alcohol", "Complete the course"],
     category: "Antibiotic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["diarrhea infection", "gi infection"],
-    barcode: "8901030029009",
+    barcode: "",
   },
   {
     id: "30",
@@ -507,7 +525,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "D-Rise",
     strength: "60,000 IU",
     form: "Capsule",
-    price: 45,
     manufacturer: "USV",
     description: "Vitamin supplementation",
     uses: ["Vitamin D deficiency", "Bone health"],
@@ -515,10 +532,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "Once weekly or as prescribed",
     precautions: ["Check levels if long-term"],
     category: "Supplement",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["vitamin d deficiency", "bone health"],
-    barcode: "8901030030010",
+    barcode: "",
   },
   {
     id: "31",
@@ -527,7 +544,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Cipro",
     strength: "500mg",
     form: "Tablet",
-    price: 110,
     manufacturer: "Bayer",
     description: "Fluoroquinolone antibiotic for bacterial infections",
     uses: ["UTI", "Respiratory infections", "Ear infections"],
@@ -535,10 +551,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "500mg twice daily for 5-7 days",
     precautions: ["Avoid if tendon issues", "Avoid dairy products"],
     category: "Antibiotic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["uti", "respiratory infection", "ear infection"],
-    barcode: "8901030031011",
+    barcode: "",
   },
   {
     id: "32",
@@ -547,7 +563,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Claritin",
     strength: "10mg",
     form: "Tablet",
-    price: 35,
     manufacturer: "Schering-Plough",
     description: "Non-drowsy antihistamine for allergies",
     uses: ["Allergic rhinitis", "Urticaria", "Seasonal allergies"],
@@ -555,10 +570,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "10mg once daily",
     precautions: ["Take same time daily"],
     category: "Antihistamine",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["allergy", "hay fever", "seasonal allergies"],
-    barcode: "8901030032012",
+    barcode: "",
   },
   {
     id: "33",
@@ -567,7 +582,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Zantac",
     strength: "150mg",
     form: "Tablet",
-    price: 40,
     manufacturer: "GSK",
     description: "H2 receptor blocker for acid reflux",
     uses: ["Heartburn", "GERD", "Ulcers"],
@@ -575,10 +589,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "150mg twice daily",
     precautions: ["Take with water", "Regular monitoring"],
     category: "Antihistamine H2",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["heartburn", "acid reflux", "ulcer"],
-    barcode: "8901030033013",
+    barcode: "",
   },
   {
     id: "34",
@@ -587,7 +601,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Diflucan",
     strength: "150mg",
     form: "Tablet",
-    price: 250,
     manufacturer: "Pfizer",
     description: "Antifungal medication",
     uses: ["Yeast infections", "Fungal infections"],
@@ -595,10 +608,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "150mg as single dose",
     precautions: ["Check liver function", "Avoid in pregnancy"],
     category: "Antifungal",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["fungal infection", "yeast infection"],
-    barcode: "8901030034014",
+    barcode: "",
   },
   {
     id: "35",
@@ -607,7 +620,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Voveran",
     strength: "50mg",
     form: "Tablet",
-    price: 50,
     manufacturer: "Novartis",
     description: "NSAID for inflammation and pain",
     uses: ["Joint pain", "Muscle pain", "Fever"],
@@ -615,10 +627,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "50mg 2-3 times daily with food",
     precautions: ["Take with food", "Avoid alcohol"],
     category: "NSAID",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["joint pain", "muscle pain", "arthritis"],
-    barcode: "8901030035015",
+    barcode: "",
   },
   {
     id: "36",
@@ -627,7 +639,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Moxiflox",
     strength: "500mg",
     form: "Capsule",
-    price: 80,
     manufacturer: "Cipla",
     description: "Beta-lactam antibiotic",
     uses: ["Strep throat", "Ear infections", "Pneumonia"],
@@ -635,10 +646,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "500mg three times daily for 7-10 days",
     precautions: ["Complete full course", "Report rash"],
     category: "Antibiotic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["throat infection", "ear infection", "pneumonia"],
-    barcode: "8901030036016",
+    barcode: "",
   },
   {
     id: "37",
@@ -647,7 +658,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Suprax",
     strength: "200mg",
     form: "Tablet",
-    price: 140,
     manufacturer: "Lupin",
     description: "Third-generation cephalosporin antibiotic",
     uses: ["UTI", "Respiratory tract infections"],
@@ -655,10 +665,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "200mg twice daily",
     precautions: ["Complete course", "Cross-reactivity in penicillin allergy"],
     category: "Antibiotic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["uti", "respiratory infection"],
-    barcode: "8901030037017",
+    barcode: "",
   },
   {
     id: "38",
@@ -667,7 +677,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Asmanex",
     strength: "220mcg",
     form: "Inhaler",
-    price: 200,
     manufacturer: "Merck",
     description: "Corticosteroid inhaler for asthma",
     uses: ["Asthma", "COPD", "Bronchitis"],
@@ -675,10 +684,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1-2 inhalations daily",
     precautions: ["Rinse mouth after use", "Regular monitoring"],
     category: "Corticosteroid",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["asthma", "copd", "wheezing"],
-    barcode: "8901030038018",
+    barcode: "",
   },
   {
     id: "39",
@@ -687,7 +696,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Nizoral",
     strength: "200mg",
     form: "Tablet",
-    price: 180,
     manufacturer: "Johnson & Johnson",
     description: "Antifungal for systemic infections",
     uses: ["Fungal infections", "Candidiasis"],
@@ -695,10 +703,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "200mg daily",
     precautions: ["Monitor liver enzymes", "Avoid alcohol"],
     category: "Antifungal",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["fungal infection", "candida"],
-    barcode: "8901030039019",
+    barcode: "",
   },
   {
     id: "40",
@@ -707,7 +715,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Carafate",
     strength: "1g",
     form: "Tablet",
-    price: 70,
     manufacturer: "Allergan",
     description: "Protective medication for ulcers",
     uses: ["Peptic ulcers", "GERD", "Ulcer prevention"],
@@ -715,10 +722,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1g four times daily",
     precautions: ["Take on empty stomach", "Separate from other meds"],
     category: "Antacid",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["ulcer", "acid reflux"],
-    barcode: "8901030040020",
+    barcode: "",
   },
   
   // -- NEWLY ADDED MEDICINES (41-70) --
@@ -729,7 +736,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Benadryl",
     strength: "100ml",
     form: "Syrup",
-    price: 110,
     manufacturer: "Johnson & Johnson",
     description: "Cough syrup for wet cough and cold",
     uses: ["Cough", "Cold", "Allergy"],
@@ -737,10 +743,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "5-10ml twice daily",
     precautions: ["Avoid driving", "Do not mix with alcohol"],
     category: "Antitussive",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["cough", "cold", "allergy"],
-    barcode: "8901030041021",
+    barcode: "",
   },
   {
     id: "42",
@@ -749,7 +755,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Grilinctus",
     strength: "100ml",
     form: "Syrup",
-    price: 95,
     manufacturer: "Franco-Indian",
     description: "Dry cough suppressant",
     uses: ["Dry cough", "Allergic cough"],
@@ -757,10 +762,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "5ml three times a day",
     precautions: ["May cause drowsiness"],
     category: "Antitussive",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["cough", "dry cough"],
-    barcode: "8901030042022",
+    barcode: "",
   },
   {
     id: "43",
@@ -769,7 +774,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Moxicip",
     strength: "0.5%",
     form: "Drops",
-    price: 125,
     manufacturer: "Cipla",
     description: "Antibiotic eye drops",
     uses: ["Bacterial conjunctivitis", "Eye infection"],
@@ -777,10 +781,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 drop 3 times daily for 7 days",
     precautions: ["Do not wear contacts", "Wash hands before use"],
     category: "Antibiotic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["eye redness", "eye infection", "conjunctivitis"],
-    barcode: "8901030043023",
+    barcode: "",
   },
   {
     id: "44",
@@ -789,7 +793,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Refresh",
     strength: "0.5%",
     form: "Drops",
-    price: 150,
     manufacturer: "Allergan",
     description: "Lubricant eye drops for dry eyes",
     uses: ["Dry eyes", "Eye irritation"],
@@ -797,10 +800,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1-2 drops as needed",
     precautions: ["Avoid touching dropper tip to eye"],
     category: "Lubricant",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["eye redness", "dry eye"],
-    barcode: "8901030044024",
+    barcode: "",
   },
   {
     id: "45",
@@ -809,7 +812,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Otrivin",
     strength: "0.1%",
     form: "Nasal Drops",
-    price: 85,
     manufacturer: "GSK",
     description: "Nasal decongestant",
     uses: ["Blocked nose", "Sinusitis", "Cold"],
@@ -817,10 +819,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1-2 drops into each nostril 2-3 times daily",
     precautions: ["Do not use for more than 7 days"],
     category: "Decongestant",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["runny nose", "blocked nose", "sinusitis", "cold"],
-    barcode: "8901030045025",
+    barcode: "",
   },
   {
     id: "46",
@@ -829,7 +831,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Candibiotic",
     strength: "1%",
     form: "Drops",
-    price: 70,
     manufacturer: "Glenmark",
     description: "Antifungal and anesthetic ear drops",
     uses: ["Ear infection", "Fungal ear infection", "Ear pain"],
@@ -837,10 +838,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "3-4 drops 2-3 times a day",
     precautions: ["Consult doctor before use if eardrum is ruptured"],
     category: "Antifungal",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["ear pain", "ear infection"],
-    barcode: "8901030046026",
+    barcode: "",
   },
   {
     id: "47",
@@ -849,7 +850,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Betnovate",
     strength: "0.05%",
     form: "Cream",
-    price: 45,
     manufacturer: "GSK",
     description: "Topical steroid for skin inflammation",
     uses: ["Eczema", "Dermatitis", "Skin allergy"],
@@ -857,10 +857,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "Apply thin layer once or twice daily",
     precautions: ["Do not use on face or open wounds", "Short-term use only"],
     category: "Corticosteroid",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["rash", "itching", "eczema", "skin allergy"],
-    barcode: "8901030047027",
+    barcode: "",
   },
   {
     id: "48",
@@ -869,7 +869,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Electral",
     strength: "21.8g",
     form: "Powder",
-    price: 22,
     manufacturer: "FDC",
     description: "Electrolyte replacement formula",
     uses: ["Dehydration", "Diarrhea", "Vomiting"],
@@ -877,10 +876,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "Dissolve 1 sachet in 1 liter of water and drink gradually",
     precautions: ["Use within 24 hours of mixing", "Consult doctor for severe dehydration"],
     category: "Supplement",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["diarrhea", "vomiting", "dehydration"],
-    barcode: "8901030048028",
+    barcode: "",
   },
   {
     id: "49",
@@ -889,7 +888,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Gelusil MPS",
     strength: "200ml",
     form: "Syrup",
-    price: 130,
     manufacturer: "Pfizer",
     description: "Antacid and antiflatulent",
     uses: ["Acidity", "Heartburn", "Indigestion", "Gas"],
@@ -897,10 +895,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1-2 teaspoons after meals",
     precautions: ["Space 2 hours from other medications"],
     category: "Antacid",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["heartburn", "stomach pain", "acid reflux"],
-    barcode: "8901030049029",
+    barcode: "",
   },
   {
     id: "50",
@@ -909,7 +907,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Digene",
     strength: "200ml",
     form: "Syrup",
-    price: 145,
     manufacturer: "Abbott",
     description: "Relief from acidity and gas",
     uses: ["Acid reflux", "Gas", "Bloating"],
@@ -917,10 +914,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "2 teaspoons after meals",
     precautions: ["Avoid prolonged use"],
     category: "Antacid",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["acid reflux", "bloating", "heartburn"],
-    barcode: "8901030050030",
+    barcode: "",
   },
   {
     id: "51",
@@ -929,7 +926,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Thyronorm",
     strength: "50mcg",
     form: "Tablet",
-    price: 155,
     manufacturer: "Abbott",
     description: "Thyroid hormone replacement",
     uses: ["Hypothyroidism"],
@@ -937,10 +933,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet daily on empty stomach",
     precautions: ["Take 30 mins before breakfast", "Regular TSH monitoring"],
     category: "Hormone",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["thyroid disorder", "fatigue"],
-    barcode: "8901030051031",
+    barcode: "",
   },
   {
     id: "52",
@@ -949,7 +945,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Alprax",
     strength: "0.25mg",
     form: "Tablet",
-    price: 45,
     manufacturer: "Torrent",
     description: "Benzodiazepine for anxiety",
     uses: ["Anxiety", "Panic disorder"],
@@ -957,10 +952,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "As prescribed (usually 0.25mg - 0.5mg up to 3 times daily)",
     precautions: ["High risk of addiction", "Do not mix with alcohol"],
     category: "Anxiolytic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["anxiety", "insomnia", "panic attack"],
-    barcode: "8901030052032",
+    barcode: "",
   },
   {
     id: "53",
@@ -969,7 +964,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Flexon MR",
     strength: "500mg",
     form: "Tablet",
-    price: 85,
     manufacturer: "Macleods",
     description: "Muscle relaxant and pain reliever",
     uses: ["Muscle spasms", "Back pain", "Sprains"],
@@ -977,10 +971,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet twice daily",
     precautions: ["Avoid driving", "Take with food"],
     category: "Muscle Relaxant",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["muscle pain", "back pain", "spasm"],
-    barcode: "8901030053033",
+    barcode: "",
   },
   {
     id: "54",
@@ -989,7 +983,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Lumerax",
     strength: "80mg/480mg",
     form: "Tablet",
-    price: 180,
     manufacturer: "Ipca",
     description: "Antimalarial medication",
     uses: ["Malaria"],
@@ -997,10 +990,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "As prescribed (usually 6 doses over 3 days)",
     precautions: ["Take with fatty food/milk", "Complete full course"],
     category: "Antimalarial",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["malaria", "fever", "chills"],
-    barcode: "8901030054034",
+    barcode: "",
   },
   {
     id: "55",
@@ -1009,7 +1002,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Becosules",
     strength: "Capsule",
     form: "Capsule",
-    price: 45,
     manufacturer: "Pfizer",
     description: "Vitamin supplement",
     uses: ["Vitamin deficiency", "Mouth ulcers", "Fatigue"],
@@ -1017,10 +1009,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 capsule daily",
     precautions: ["Safe for general use"],
     category: "Supplement",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["fatigue", "mouth ulcer", "weakness"],
-    barcode: "8901030055035",
+    barcode: "",
   },
   {
     id: "56",
@@ -1029,7 +1021,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Folvite",
     strength: "5mg",
     form: "Tablet",
-    price: 30,
     manufacturer: "Pfizer",
     description: "B-vitamin supplement",
     uses: ["Anemia", "Pregnancy supplement"],
@@ -1037,10 +1028,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet daily",
     precautions: ["Essential during early pregnancy"],
     category: "Supplement",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["anemia", "pregnancy"],
-    barcode: "8901030056036",
+    barcode: "",
   },
   {
     id: "57",
@@ -1049,7 +1040,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Shelcal 500",
     strength: "500mg",
     form: "Tablet",
-    price: 110,
     manufacturer: "Torrent",
     description: "Calcium and vitamin D supplement",
     uses: ["Bone health", "Calcium deficiency"],
@@ -1057,10 +1047,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet daily after meal",
     precautions: ["Drink plenty of water", "Avoid taking with iron supplements"],
     category: "Supplement",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["joint pain", "bone health", "vitamin d deficiency"],
-    barcode: "8901030057037",
+    barcode: "",
   },
   {
     id: "58",
@@ -1069,7 +1059,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Terbinaforce",
     strength: "1%",
     form: "Cream",
-    price: 90,
     manufacturer: "Mankind",
     description: "Antifungal cream",
     uses: ["Ringworm", "Athlete's foot", "Fungal infection"],
@@ -1077,10 +1066,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "Apply once or twice daily to affected area",
     precautions: ["Continue for 1-2 weeks after symptoms clear"],
     category: "Antifungal",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["fungal infection", "itching", "ringworm"],
-    barcode: "8901030058038",
+    barcode: "",
   },
   {
     id: "59",
@@ -1089,7 +1078,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Benzac AC",
     strength: "2.5%",
     form: "Gel",
-    price: 120,
     manufacturer: "Galderma",
     description: "Topical acne treatment",
     uses: ["Acne", "Pimples"],
@@ -1097,10 +1085,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "Apply thin layer once daily",
     precautions: ["Use sunscreen", "May bleach hair/clothes"],
     category: "Dermatological",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["acne", "pimples"],
-    barcode: "8901030059039",
+    barcode: "",
   },
   {
     id: "60",
@@ -1109,7 +1097,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Volini",
     strength: "30g",
     form: "Gel",
-    price: 105,
     manufacturer: "Sun Pharma",
     description: "Pain relief gel",
     uses: ["Joint pain", "Muscle pain", "Sprains"],
@@ -1117,10 +1104,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "Apply 3-4 times daily to affected area",
     precautions: ["Do not apply to open wounds"],
     category: "Analgesic",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["joint pain", "muscle pain", "back pain"],
-    barcode: "8901030060040",
+    barcode: "",
   },
   {
     id: "61",
@@ -1129,7 +1116,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Niftran",
     strength: "100mg",
     form: "Capsule",
-    price: 160,
     manufacturer: "Sun Pharma",
     description: "Antibiotic for urinary tract infections",
     uses: ["UTI"],
@@ -1137,10 +1123,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "100mg twice daily with food for 5-7 days",
     precautions: ["Take with food", "May color urine brown"],
     category: "Antibiotic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["uti", "painful urination"],
-    barcode: "8901030061041",
+    barcode: "",
   },
   {
     id: "62",
@@ -1149,7 +1135,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Combiflam",
     strength: "400mg/325mg",
     form: "Tablet",
-    price: 45,
     manufacturer: "Sanofi",
     description: "Combination pain reliever and fever reducer",
     uses: ["Pain", "Fever", "Inflammation"],
@@ -1157,10 +1142,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet up to 3 times a day with food",
     precautions: ["Do not exceed recommended dose", "Take with food"],
     category: "NSAID",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["pain", "fever", "muscle pain", "headache"],
-    barcode: "8901030062042",
+    barcode: "",
   },
   // -- NEWLY ADDED 40+ MEDICINES --
   {
@@ -1170,7 +1155,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Allegra",
     strength: "120mg",
     form: "Tablet",
-    price: 150,
     manufacturer: "Sanofi",
     description: "Non-drowsy antihistamine for allergies",
     uses: ["Allergic rhinitis", "Urticaria", "Hay fever"],
@@ -1178,10 +1162,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "120mg once daily",
     precautions: ["Avoid fruit juices like grapefruit or apple", "Caution in kidney disease"],
     category: "Antihistamine",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["allergy", "sneezing", "runny nose", "itching", "hay fever"],
-    barcode: "8901030063043",
+    barcode: "",
   },
   {
     id: "64",
@@ -1190,7 +1174,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Zincovit",
     strength: "N/A",
     form: "Tablet",
-    price: 105,
     manufacturer: "Apex",
     description: "Multivitamin and multimineral supplement",
     uses: ["Nutritional deficiency", "Immunity booster", "Fatigue"],
@@ -1198,10 +1181,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet daily after meal",
     precautions: ["Do not exceed recommended dose"],
     category: "Supplement",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["weakness", "fatigue", "nutritional deficiency", "immunity booster"],
-    barcode: "8901030064044",
+    barcode: "",
   },
   {
     id: "65",
@@ -1210,7 +1193,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Shelcal",
     strength: "500mg/250IU",
     form: "Tablet",
-    price: 120,
     manufacturer: "Torrent",
     description: "Calcium and Vitamin D supplement",
     uses: ["Calcium deficiency", "Osteoporosis", "Bone health"],
@@ -1218,10 +1200,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1-2 tablets daily",
     precautions: ["Monitor calcium levels if on long-term therapy", "Drink plenty of water"],
     category: "Supplement",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["calcium deficiency", "bone health", "osteoporosis", "joint pain"],
-    barcode: "8901030065045",
+    barcode: "",
   },
   {
     id: "66",
@@ -1230,7 +1212,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Azee",
     strength: "500mg",
     form: "Tablet",
-    price: 130,
     manufacturer: "Cipla",
     description: "Macrolide antibiotic",
     uses: ["Respiratory tract infections", "Skin infections", "Ear infections"],
@@ -1238,10 +1219,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "500mg once daily for 3-5 days",
     precautions: ["Complete the full course", "Avoid antacids containing aluminum/magnesium"],
     category: "Antibiotic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["throat infection", "cough", "bronchitis", "ear infection", "pneumonia"],
-    barcode: "8901030066046",
+    barcode: "",
   },
   {
     id: "67",
@@ -1250,7 +1231,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Betadine",
     strength: "5%",
     form: "Ointment",
-    price: 90,
     manufacturer: "Win-Medicare",
     description: "Topical antiseptic ointment",
     uses: ["Minor cuts", "Wounds", "Burns", "Infections"],
@@ -1258,10 +1238,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "Apply to affected area 1-3 times daily",
     precautions: ["For external use only", "Avoid large open wounds without medical advice"],
     category: "Antiseptic",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["wound", "cut", "burn", "skin infection"],
-    barcode: "8901030067047",
+    barcode: "",
   },
   {
     id: "68",
@@ -1270,7 +1250,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Volini",
     strength: "1%",
     form: "Gel",
-    price: 110,
     manufacturer: "Sun Pharma",
     description: "Pain relief gel for topical application",
     uses: ["Muscle pain", "Joint pain", "Sprains", "Backache"],
@@ -1278,10 +1257,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "Apply 3-4 times daily on affected area",
     precautions: ["Do not apply on broken skin", "Wash hands after application"],
     category: "Analgesic",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["muscle pain", "joint pain", "back pain", "sprain"],
-    barcode: "8901030068048",
+    barcode: "",
   },
   {
     id: "69",
@@ -1290,7 +1269,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Soframycin",
     strength: "1%",
     form: "Cream",
-    price: 55,
     manufacturer: "Sanofi",
     description: "Antibacterial skin cream",
     uses: ["Bacterial skin infections", "Cuts", "Burns", "Wounds"],
@@ -1298,10 +1276,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "Apply 1-2 times daily",
     precautions: ["For external use only", "Avoid prolonged use on large areas"],
     category: "Antibiotic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["skin infection", "wound", "cut", "burn"],
-    barcode: "8901030069049",
+    barcode: "",
   },
   {
     id: "70",
@@ -1310,7 +1288,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "O2",
     strength: "200mg/500mg",
     form: "Tablet",
-    price: 145,
     manufacturer: "Medley",
     description: "Combination antibiotic for bacterial and parasitic infections",
     uses: ["Diarrhea", "Dysentery", "Dental infections", "Gynecological infections"],
@@ -1318,10 +1295,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet twice daily",
     precautions: ["Complete course", "Avoid alcohol", "Take with food"],
     category: "Antibiotic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["diarrhea", "loose motion", "stomach infection", "dental infection"],
-    barcode: "8901030070050",
+    barcode: "",
   },
   {
     id: "71",
@@ -1330,7 +1307,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Limcee",
     strength: "500mg",
     form: "Chewable Tablet",
-    price: 25,
     manufacturer: "Abbott",
     description: "Vitamin C supplement for immunity",
     uses: ["Vitamin C deficiency", "Immunity booster", "Wound healing"],
@@ -1338,10 +1314,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet daily",
     precautions: ["Chew before swallowing", "Do not exceed dosage"],
     category: "Supplement",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["vitamin c deficiency", "immunity booster", "scurvy", "weakness"],
-    barcode: "8901030071051",
+    barcode: "",
   },
   {
     id: "72",
@@ -1350,7 +1326,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Ecosprin",
     strength: "75mg",
     form: "Tablet",
-    price: 15,
     manufacturer: "USV",
     description: "Low-dose aspirin for heart protection",
     uses: ["Prevention of heart attack", "Prevention of stroke"],
@@ -1358,10 +1333,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet daily",
     precautions: ["Take after food", "Monitor for bleeding", "Consult before surgery"],
     category: "Antiplatelet",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["heart disease", "stroke prevention", "blood thinner"],
-    barcode: "8901030072052",
+    barcode: "",
   },
   {
     id: "73",
@@ -1370,7 +1345,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Dexorange",
     strength: "200ml",
     form: "Syrup",
-    price: 160,
     manufacturer: "Franco-Indian",
     description: "Hematinic syrup for anemia",
     uses: ["Iron deficiency anemia", "Nutritional deficiency", "Pregnancy anemia"],
@@ -1378,10 +1352,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablespoon twice daily after meals",
     precautions: ["Take after meals", "Avoid taking with dairy/tea/coffee"],
     category: "Supplement",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["anemia", "iron deficiency", "weakness", "fatigue"],
-    barcode: "8901030073053",
+    barcode: "",
   },
   {
     id: "74",
@@ -1390,7 +1364,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Thyrox",
     strength: "50mcg",
     form: "Tablet",
-    price: 110,
     manufacturer: "Macleods",
     description: "Thyroid hormone replacement",
     uses: ["Hypothyroidism"],
@@ -1398,10 +1371,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet daily empty stomach in the morning",
     precautions: ["Take 30-60 mins before breakfast", "Regular thyroid function tests"],
     category: "Hormone",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["hypothyroidism", "thyroid disorder"],
-    barcode: "8901030074054",
+    barcode: "",
   },
   {
     id: "75",
@@ -1410,7 +1383,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Ativan",
     strength: "1mg",
     form: "Tablet",
-    price: 60,
     manufacturer: "Pfizer",
     description: "Benzodiazepine for anxiety",
     uses: ["Anxiety disorders", "Insomnia", "Status epilepticus"],
@@ -1418,10 +1390,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "As prescribed",
     precautions: ["Risk of dependence", "Do not stop abruptly", "Avoid alcohol"],
     category: "Anxiolytic",
-    prescriptionRequired: true,
-    availability: "Limited Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["anxiety", "insomnia", "sleeplessness", "panic attack"],
-    barcode: "8901030075055",
+    barcode: "",
   },
   {
     id: "76",
@@ -1430,7 +1402,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Vicks",
     strength: "50g",
     form: "Ointment",
-    price: 85,
     manufacturer: "P&G",
     description: "Topical cough suppressant and analgesic",
     uses: ["Cold", "Cough", "Nasal congestion", "Muscle ache"],
@@ -1438,10 +1409,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "Apply to chest, throat, or back",
     precautions: ["External use only", "Not for children under 2 years"],
     category: "Decongestant",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["cold", "cough", "nasal congestion", "blocked nose", "muscle ache"],
-    barcode: "8901030076056",
+    barcode: "",
   },
   {
     id: "77",
@@ -1450,7 +1421,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Betnesol",
     strength: "0.5mg",
     form: "Tablet",
-    price: 15,
     manufacturer: "GSK",
     description: "Corticosteroid for inflammation and allergies",
     uses: ["Severe allergies", "Asthma", "Inflammatory conditions", "Skin disorders"],
@@ -1458,10 +1428,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "As prescribed by doctor",
     precautions: ["Do not stop suddenly", "Take with food", "Monitor blood sugar"],
     category: "Corticosteroid",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["allergy", "asthma", "inflammation", "skin rash"],
-    barcode: "8901030077057",
+    barcode: "",
   },
   {
     id: "78",
@@ -1470,7 +1440,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Deriphyllin",
     strength: "231mg/69mg",
     form: "Tablet",
-    price: 35,
     manufacturer: "Zydus",
     description: "Bronchodilator for respiratory issues",
     uses: ["Asthma", "COPD", "Bronchitis"],
@@ -1478,10 +1447,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "As prescribed",
     precautions: ["Monitor heart rate", "Take with food to avoid gastric irritation"],
     category: "Bronchodilator",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["asthma", "copd", "bronchitis", "shortness of breath", "wheezing"],
-    barcode: "8901030078058",
+    barcode: "",
   },
   {
     id: "79",
@@ -1490,7 +1459,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Avil",
     strength: "25mg",
     form: "Tablet",
-    price: 10,
     manufacturer: "Sanofi",
     description: "First-generation antihistamine",
     uses: ["Allergies", "Hay fever", "Itching", "Motion sickness"],
@@ -1498,10 +1466,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet 1-3 times daily",
     precautions: ["Causes extreme drowsiness", "Do not drive", "Avoid alcohol"],
     category: "Antihistamine",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["allergy", "itching", "hay fever", "motion sickness"],
-    barcode: "8901030079059",
+    barcode: "",
   },
   {
     id: "80",
@@ -1510,7 +1478,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Ascoril",
     strength: "100ml",
     form: "Syrup",
-    price: 120,
     manufacturer: "Glenmark",
     description: "Expectorant and bronchodilator for wet cough",
     uses: ["Wet cough", "Bronchitis", "Asthma with mucus"],
@@ -1518,10 +1485,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "5-10ml three times daily",
     precautions: ["Monitor in cardiac patients", "Shake well before use"],
     category: "Expectorant",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["wet cough", "bronchitis", "mucus", "chest congestion"],
-    barcode: "8901030080060",
+    barcode: "",
   },
   {
     id: "81",
@@ -1530,7 +1497,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Cyclopam",
     strength: "20mg/500mg",
     form: "Tablet",
-    price: 55,
     manufacturer: "Indoco",
     description: "Antispasmodic and analgesic",
     uses: ["Abdominal cramps", "Stomach pain", "Menstrual cramps"],
@@ -1538,10 +1504,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet as needed, max 3 times daily",
     precautions: ["Caution in glaucoma", "May cause drowsiness"],
     category: "Antispasmodic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["stomach pain", "abdominal cramp", "menstrual cramp", "colic"],
-    barcode: "8901030081061",
+    barcode: "",
   },
   {
     id: "82",
@@ -1550,7 +1516,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Omez",
     strength: "20mg",
     form: "Capsule",
-    price: 65,
     manufacturer: "Dr. Reddy's",
     description: "Proton pump inhibitor for acidity",
     uses: ["Acidity", "Heartburn", "Stomach ulcers", "GERD"],
@@ -1558,10 +1523,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "20mg once daily before breakfast",
     precautions: ["Take on empty stomach", "Long-term use may reduce B12"],
     category: "PPI",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["acidity", "heartburn", "ulcer", "gerd", "stomach pain"],
-    barcode: "8901030082062",
+    barcode: "",
   },
   {
     id: "83",
@@ -1570,7 +1535,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Digene",
     strength: "200ml",
     form: "Gel/Syrup",
-    price: 130,
     manufacturer: "Abbott",
     description: "Antacid and antiflatulent gel",
     uses: ["Acidity", "Heartburn", "Gas", "Indigestion"],
@@ -1578,10 +1542,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1-2 teaspoonfuls after meals",
     precautions: ["Take 2 hours apart from other medications"],
     category: "Antacid",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["acidity", "gas", "heartburn", "indigestion", "bloating"],
-    barcode: "8901030083063",
+    barcode: "",
   },
   {
     id: "84",
@@ -1590,7 +1554,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Gelusil",
     strength: "200ml",
     form: "Liquid",
-    price: 125,
     manufacturer: "Pfizer",
     description: "Antacid liquid for acidity and gas",
     uses: ["Heartburn", "Acidity", "Stomach upset"],
@@ -1598,10 +1561,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1-2 teaspoons 30-60 mins after meals",
     precautions: ["Shake well before use", "Space out from other medicines"],
     category: "Antacid",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["acidity", "heartburn", "gas", "indigestion"],
-    barcode: "8901030084064",
+    barcode: "",
   },
   {
     id: "85",
@@ -1610,7 +1573,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Emeset",
     strength: "4mg",
     form: "Tablet",
-    price: 50,
     manufacturer: "Cipla",
     description: "Antiemetic to prevent nausea and vomiting",
     uses: ["Nausea", "Vomiting", "Chemotherapy-induced nausea"],
@@ -1618,10 +1580,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet as needed",
     precautions: ["Dissolve orally if using MD tablets", "Caution in QT prolongation"],
     category: "Antiemetic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["nausea", "vomiting", "motion sickness"],
-    barcode: "8901030085065",
+    barcode: "",
   },
   {
     id: "86",
@@ -1630,7 +1592,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Meftal",
     strength: "250mg/10mg",
     form: "Tablet",
-    price: 45,
     manufacturer: "Blue Cross",
     description: "Antispasmodic and analgesic combination",
     uses: ["Menstrual cramps", "Stomach pain", "Colic pain"],
@@ -1638,10 +1599,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet up to 3 times a day",
     precautions: ["Take with food", "Avoid in severe liver/kidney disease"],
     category: "Antispasmodic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["menstrual cramp", "stomach pain", "abdominal pain", "period pain"],
-    barcode: "8901030086066",
+    barcode: "",
   },
   {
     id: "87",
@@ -1650,7 +1611,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Ciplox",
     strength: "500mg",
     form: "Tablet",
-    price: 40,
     manufacturer: "Cipla",
     description: "Fluoroquinolone antibiotic",
     uses: ["Bacterial infections", "UTI", "Respiratory infections"],
@@ -1658,10 +1618,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "500mg twice daily",
     precautions: ["Avoid dairy products simultaneously", "Drink plenty of fluids"],
     category: "Antibiotic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["uti", "urinary tract infection", "respiratory infection", "typhoid"],
-    barcode: "8901030087067",
+    barcode: "",
   },
   {
     id: "88",
@@ -1670,7 +1630,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Telma",
     strength: "40mg",
     form: "Tablet",
-    price: 220,
     manufacturer: "Glenmark",
     description: "ARB for hypertension",
     uses: ["High blood pressure", "Heart failure", "Cardiovascular risk reduction"],
@@ -1678,10 +1637,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "40mg once daily",
     precautions: ["Monitor blood pressure", "Check kidney function", "Avoid in pregnancy"],
     category: "Antihypertensive",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["hypertension", "high blood pressure", "heart failure"],
-    barcode: "8901030088068",
+    barcode: "",
   },
   {
     id: "89",
@@ -1690,7 +1649,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Concor",
     strength: "5mg",
     form: "Tablet",
-    price: 105,
     manufacturer: "Merck",
     description: "Beta-blocker for heart conditions",
     uses: ["Hypertension", "Angina", "Heart failure"],
@@ -1698,10 +1656,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "5mg once daily",
     precautions: ["Do not stop suddenly", "Monitor heart rate", "Caution in asthma"],
     category: "Beta Blocker",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["hypertension", "high blood pressure", "angina", "heart failure"],
-    barcode: "8901030089069",
+    barcode: "",
   },
   {
     id: "90",
@@ -1710,7 +1668,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Calpol",
     strength: "250mg/5ml",
     form: "Syrup",
-    price: 45,
     manufacturer: "GSK",
     description: "Analgesic and antipyretic syrup for children",
     uses: ["Fever in children", "Mild pain", "Post-vaccination fever"],
@@ -1718,10 +1675,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "As per child's weight (consult doctor)",
     precautions: ["Do not exceed recommended dose", "Use measuring cup"],
     category: "Analgesic",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["fever", "pain", "child fever"],
-    barcode: "8901030090070",
+    barcode: "",
   },
   {
     id: "91",
@@ -1730,7 +1687,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Sinarest",
     strength: "500mg/10mg/2mg",
     form: "Tablet",
-    price: 60,
     manufacturer: "Centaur",
     description: "Cold and flu medication",
     uses: ["Common cold", "Fever", "Nasal congestion", "Allergy symptoms"],
@@ -1738,10 +1694,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet 2-3 times daily",
     precautions: ["May cause drowsiness", "Avoid alcohol", "Caution in high BP"],
     category: "Cold/Cough",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["cold", "flu", "fever", "nasal congestion", "runny nose"],
-    barcode: "8901030091071",
+    barcode: "",
   },
   {
     id: "92",
@@ -1750,7 +1706,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Dytor",
     strength: "10mg",
     form: "Tablet",
-    price: 80,
     manufacturer: "Cipla",
     description: "Loop diuretic or water pill",
     uses: ["Edema", "Heart failure", "Hypertension", "Kidney disease"],
@@ -1758,10 +1713,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "10mg once daily in the morning",
     precautions: ["Take in morning to avoid night urination", "Monitor potassium levels"],
     category: "Diuretic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["edema", "swelling", "heart failure", "hypertension"],
-    barcode: "8901030092072",
+    barcode: "",
   },
   {
     id: "93",
@@ -1770,7 +1725,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Evion",
     strength: "400mg",
     form: "Capsule",
-    price: 35,
     manufacturer: "Merck",
     description: "Vitamin E supplement for hair and skin",
     uses: ["Vitamin E deficiency", "Skin health", "Hair health", "Antioxidant"],
@@ -1778,10 +1732,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 capsule daily",
     precautions: ["Do not exceed dosage", "Can interact with blood thinners"],
     category: "Supplement",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["vitamin e deficiency", "skin health", "hair fall"],
-    barcode: "8901030093073",
+    barcode: "",
   },
   {
     id: "94",
@@ -1790,7 +1744,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Taxim-O",
     strength: "200mg",
     form: "Tablet",
-    price: 120,
     manufacturer: "Alkem",
     description: "Cephalosporin antibiotic",
     uses: ["Typhoid", "UTI", "Respiratory infections", "Ear infections"],
@@ -1798,10 +1751,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "200mg twice daily",
     precautions: ["Complete course", "Caution in kidney disease"],
     category: "Antibiotic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["typhoid", "uti", "respiratory infection", "ear infection"],
-    barcode: "8901030094074",
+    barcode: "",
   },
   {
     id: "95",
@@ -1810,7 +1763,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Zifi",
     strength: "200mg",
     form: "Tablet",
-    price: 115,
     manufacturer: "FDC",
     description: "Antibiotic for bacterial infections",
     uses: ["Throat infections", "Ear infections", "UTI", "Bronchitis"],
@@ -1818,10 +1770,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "200mg twice daily",
     precautions: ["Take with food", "Complete entire course"],
     category: "Antibiotic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["throat infection", "ear infection", "uti", "bronchitis"],
-    barcode: "8901030095075",
+    barcode: "",
   },
   {
     id: "96",
@@ -1830,7 +1782,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Novamox",
     strength: "500mg",
     form: "Capsule",
-    price: 75,
     manufacturer: "Cipla",
     description: "Penicillin antibiotic",
     uses: ["Bacterial infections", "Dental infections", "Respiratory infections"],
@@ -1838,10 +1789,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "500mg three times daily",
     precautions: ["Check for penicillin allergy", "Complete the course"],
     category: "Antibiotic",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["dental infection", "respiratory infection", "skin infection", "fever infection"],
-    barcode: "8901030096076",
+    barcode: "",
   },
   {
     id: "97",
@@ -1850,7 +1801,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Nise",
     strength: "100mg",
     form: "Tablet",
-    price: 45,
     manufacturer: "Dr. Reddy's",
     description: "NSAID for pain and inflammation",
     uses: ["Acute pain", "Osteoarthritis", "Fever"],
@@ -1858,10 +1808,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "100mg twice daily",
     precautions: ["Avoid in children", "Monitor liver enzymes", "Short term use only"],
     category: "NSAID",
-    prescriptionRequired: true,
-    availability: "Limited Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["acute pain", "osteoarthritis", "fever", "joint pain"],
-    barcode: "8901030097077",
+    barcode: "",
   },
   {
     id: "98",
@@ -1870,7 +1820,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Candid-B",
     strength: "1%",
     form: "Cream",
-    price: 90,
     manufacturer: "Glenmark",
     description: "Antifungal and steroid cream",
     uses: ["Fungal infections with inflammation", "Ringworm", "Jock itch"],
@@ -1878,10 +1827,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "Apply twice daily to affected area",
     precautions: ["For external use only", "Avoid long term use on face"],
     category: "Antifungal",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["fungal infection", "ringworm", "jock itch", "skin inflammation"],
-    barcode: "8901030098078",
+    barcode: "",
   },
   {
     id: "99",
@@ -1890,7 +1839,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Betadine",
     strength: "2%",
     form: "Liquid",
-    price: 140,
     manufacturer: "Win-Medicare",
     description: "Antiseptic gargle for sore throat",
     uses: ["Sore throat", "Oral hygiene", "Tonsillitis"],
@@ -1898,10 +1846,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "Dilute with water and gargle 2-4 times daily",
     precautions: ["Do not swallow", "Avoid in thyroid issues"],
     category: "Antiseptic",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["sore throat", "tonsillitis", "oral infection", "throat pain"],
-    barcode: "8901030099079",
+    barcode: "",
   },
   {
     id: "100",
@@ -1910,7 +1858,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Neurobion",
     strength: "N/A",
     form: "Tablet",
-    price: 40,
     manufacturer: "Procter & Gamble",
     description: "B-complex vitamin supplement",
     uses: ["Vitamin B deficiency", "Nerve health", "Fatigue", "Mouth ulcers"],
@@ -1918,10 +1865,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet daily",
     precautions: ["Take with or after food"],
     category: "Supplement",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["nerve pain", "vitamin b deficiency", "fatigue", "mouth ulcer", "weakness"],
-    barcode: "8901030100080",
+    barcode: "",
   },
   {
     id: "101",
@@ -1930,7 +1877,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Thyronorm",
     strength: "50mcg",
     form: "Tablet",
-    price: 120,
     manufacturer: "Abbott",
     description: "Thyroid hormone replacement",
     uses: ["Hypothyroidism", "Goiter"],
@@ -1938,10 +1884,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1 tablet daily empty stomach in the morning",
     precautions: ["Take 30-60 mins before breakfast", "Regular blood tests needed"],
     category: "Hormone",
-    prescriptionRequired: true,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["hypothyroidism", "thyroid disorder"],
-    barcode: "8901030101081",
+    barcode: "",
   },
   {
     id: "102",
@@ -1950,7 +1896,6 @@ export const medicineDatabase: Medicine[] = [
     brand: "Crocin",
     strength: "500mg",
     form: "Tablet",
-    price: 20,
     manufacturer: "GSK",
     description: "Fast release paracetamol for pain and fever",
     uses: ["Fever", "Headache", "Body ache"],
@@ -1958,10 +1903,10 @@ export const medicineDatabase: Medicine[] = [
     dosage: "1-2 tablets every 4-6 hours",
     precautions: ["Avoid alcohol", "Do not exceed max dose"],
     category: "Analgesic",
-    prescriptionRequired: false,
-    availability: "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
     conditions: ["fever", "headache", "body ache", "pain"],
-    barcode: "8901030102082",
+    barcode: "",
   },
   {
   "id": "250",
@@ -1970,7 +1915,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Mox",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 244,
   "manufacturer": "Mankind",
   "description": "Amoxicillin medication for antibiotics conditions.",
   "uses": [
@@ -1993,14 +1937,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "amoxicillin",
     "general care"
   ],
-  "barcode": "8901030200000"
+    barcode: "",
 },
   {
   "id": "251",
@@ -2009,7 +1953,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Azee",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 381,
   "manufacturer": "Micro Labs",
   "description": "Azithromycin medication for antibiotics conditions.",
   "uses": [
@@ -2032,14 +1975,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "azithromycin",
     "general care"
   ],
-  "barcode": "8901030200001"
+    barcode: "",
 },
   {
   "id": "252",
@@ -2048,7 +1991,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Ciplox",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 213,
   "manufacturer": "Alkem",
   "description": "Ciprofloxacin medication for antibiotics conditions.",
   "uses": [
@@ -2071,14 +2013,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "ciprofloxacin",
     "general care"
   ],
-  "barcode": "8901030200002"
+    barcode: "",
 },
   {
   "id": "253",
@@ -2087,7 +2029,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Doxt",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 201,
   "manufacturer": "Ipca",
   "description": "Doxycycline medication for antibiotics conditions.",
   "uses": [
@@ -2110,14 +2051,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "doxycycline",
     "general care"
   ],
-  "barcode": "8901030200003"
+    barcode: "",
 },
   {
   "id": "254",
@@ -2126,7 +2067,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Levoflox",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 343,
   "manufacturer": "Zydus",
   "description": "Levofloxacin medication for antibiotics conditions.",
   "uses": [
@@ -2149,14 +2089,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "levofloxacin",
     "general care"
   ],
-  "barcode": "8901030200004"
+    barcode: "",
 },
   {
   "id": "255",
@@ -2165,7 +2105,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Taxim-O",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 342,
   "manufacturer": "Alkem",
   "description": "Cefixime medication for antibiotics conditions.",
   "uses": [
@@ -2188,14 +2127,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "cefixime",
     "general care"
   ],
-  "barcode": "8901030200005"
+    barcode: "",
 },
   {
   "id": "256",
@@ -2204,7 +2143,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Sporidex",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 434,
   "manufacturer": "Glenmark",
   "description": "Cephalexin medication for antibiotics conditions.",
   "uses": [
@@ -2227,14 +2165,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "cephalexin",
     "general care"
   ],
-  "barcode": "8901030200006"
+    barcode: "",
 },
   {
   "id": "257",
@@ -2243,7 +2181,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Flagyl",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 438,
   "manufacturer": "Alkem",
   "description": "Metronidazole medication for antibiotics conditions.",
   "uses": [
@@ -2266,14 +2203,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "metronidazole",
     "general care"
   ],
-  "barcode": "8901030200007"
+    barcode: "",
 },
   {
   "id": "258",
@@ -2282,7 +2219,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Dalacin",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 63,
   "manufacturer": "Macleods",
   "description": "Clindamycin medication for antibiotics conditions.",
   "uses": [
@@ -2305,14 +2241,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "clindamycin",
     "general care"
   ],
-  "barcode": "8901030200008"
+    barcode: "",
 },
   {
   "id": "259",
@@ -2321,7 +2257,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Norflox",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 340,
   "manufacturer": "Zydus",
   "description": "Norfloxacin medication for antibiotics conditions.",
   "uses": [
@@ -2344,14 +2279,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "norfloxacin",
     "general care"
   ],
-  "barcode": "8901030200009"
+    barcode: "",
 },
   {
   "id": "260",
@@ -2360,7 +2295,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Oflox",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 391,
   "manufacturer": "Alkem",
   "description": "Ofloxacin medication for antibiotics conditions.",
   "uses": [
@@ -2383,14 +2317,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "ofloxacin",
     "general care"
   ],
-  "barcode": "8901030200010"
+    barcode: "",
 },
   {
   "id": "261",
@@ -2399,7 +2333,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Furadantin",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 194,
   "manufacturer": "Lupin",
   "description": "Nitrofurantoin medication for antibiotics conditions.",
   "uses": [
@@ -2422,14 +2355,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "nitrofurantoin",
     "general care"
   ],
-  "barcode": "8901030200011"
+    barcode: "",
 },
   {
   "id": "262",
@@ -2438,7 +2371,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Septran",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 352,
   "manufacturer": "Macleods",
   "description": "Trimethoprim medication for antibiotics conditions.",
   "uses": [
@@ -2461,14 +2393,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "trimethoprim",
     "general care"
   ],
-  "barcode": "8901030200012"
+    barcode: "",
 },
   {
   "id": "263",
@@ -2477,7 +2409,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Augmentin",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 424,
   "manufacturer": "Macleods",
   "description": "Co-Amoxiclav medication for antibiotics conditions.",
   "uses": [
@@ -2500,14 +2431,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "co-amoxiclav",
     "general care"
   ],
-  "barcode": "8901030200013"
+    barcode: "",
 },
   {
   "id": "264",
@@ -2516,7 +2447,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Cepodem",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 29,
   "manufacturer": "Glenmark",
   "description": "Cefpodoxime medication for antibiotics conditions.",
   "uses": [
@@ -2539,14 +2469,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "cefpodoxime",
     "general care"
   ],
-  "barcode": "8901030200014"
+    barcode: "",
 },
   {
   "id": "265",
@@ -2555,7 +2485,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Lizolid",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 326,
   "manufacturer": "Ipca",
   "description": "Linezolid medication for antibiotics conditions.",
   "uses": [
@@ -2578,14 +2507,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "linezolid",
     "general care"
   ],
-  "barcode": "8901030200015"
+    barcode: "",
 },
   {
   "id": "266",
@@ -2594,7 +2523,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Meromac",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 316,
   "manufacturer": "Cadila",
   "description": "Meropenem medication for antibiotics conditions.",
   "uses": [
@@ -2617,14 +2545,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "meropenem",
     "general care"
   ],
-  "barcode": "8901030200016"
+    barcode: "",
 },
   {
   "id": "267",
@@ -2633,7 +2561,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Rifagut",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 336,
   "manufacturer": "Torrent",
   "description": "Rifaximin medication for antibiotics conditions.",
   "uses": [
@@ -2656,14 +2583,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "rifaximin",
     "general care"
   ],
-  "barcode": "8901030200017"
+    barcode: "",
 },
   {
   "id": "268",
@@ -2672,7 +2599,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Claribid",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 235,
   "manufacturer": "Cadila",
   "description": "Clarithromycin medication for antibiotics conditions.",
   "uses": [
@@ -2695,14 +2621,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "clarithromycin",
     "general care"
   ],
-  "barcode": "8901030200018"
+    barcode: "",
 },
   {
   "id": "269",
@@ -2711,7 +2637,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Althrocin",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 271,
   "manufacturer": "Dr. Reddy's",
   "description": "Erythromycin medication for antibiotics conditions.",
   "uses": [
@@ -2734,14 +2659,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "erythromycin",
     "general care"
   ],
-  "barcode": "8901030200019"
+    barcode: "",
 },
   {
   "id": "270",
@@ -2750,7 +2675,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Losacar",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 158,
   "manufacturer": "Zydus",
   "description": "Losartan medication for cardiovascular conditions.",
   "uses": [
@@ -2773,14 +2697,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "losartan",
     "general care"
   ],
-  "barcode": "8901030200020"
+    barcode: "",
 },
   {
   "id": "271",
@@ -2789,7 +2713,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Telma",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 248,
   "manufacturer": "Cipla",
   "description": "Telmisartan medication for cardiovascular conditions.",
   "uses": [
@@ -2812,14 +2735,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "telmisartan",
     "general care"
   ],
-  "barcode": "8901030200021"
+    barcode: "",
 },
   {
   "id": "272",
@@ -2828,7 +2751,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Cardace",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 173,
   "manufacturer": "Intas",
   "description": "Ramipril medication for cardiovascular conditions.",
   "uses": [
@@ -2851,14 +2773,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "ramipril",
     "general care"
   ],
-  "barcode": "8901030200022"
+    barcode: "",
 },
   {
   "id": "273",
@@ -2867,7 +2789,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Clopitab",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 408,
   "manufacturer": "Intas",
   "description": "Clopidogrel medication for cardiovascular conditions.",
   "uses": [
@@ -2890,14 +2811,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "clopidogrel",
     "general care"
   ],
-  "barcode": "8901030200023"
+    barcode: "",
 },
   {
   "id": "274",
@@ -2906,7 +2827,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Rozavel",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 308,
   "manufacturer": "Glenmark",
   "description": "Rosuvastatin medication for cardiovascular conditions.",
   "uses": [
@@ -2929,14 +2849,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "rosuvastatin",
     "general care"
   ],
-  "barcode": "8901030200024"
+    barcode: "",
 },
   {
   "id": "275",
@@ -2945,7 +2865,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Lipitor",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 259,
   "manufacturer": "Cipla",
   "description": "Atorvastatin medication for cardiovascular conditions.",
   "uses": [
@@ -2968,14 +2887,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "atorvastatin",
     "general care"
   ],
-  "barcode": "8901030200025"
+    barcode: "",
 },
   {
   "id": "276",
@@ -2984,7 +2903,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Betaloc",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 61,
   "manufacturer": "Micro Labs",
   "description": "Metoprolol medication for cardiovascular conditions.",
   "uses": [
@@ -3007,14 +2925,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "metoprolol",
     "general care"
   ],
-  "barcode": "8901030200026"
+    barcode: "",
 },
   {
   "id": "277",
@@ -3023,7 +2941,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Dilzem",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 311,
   "manufacturer": "Ipca",
   "description": "Diltiazem medication for cardiovascular conditions.",
   "uses": [
@@ -3046,14 +2963,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "diltiazem",
     "general care"
   ],
-  "barcode": "8901030200027"
+    barcode: "",
 },
   {
   "id": "278",
@@ -3062,7 +2979,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Valent",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 311,
   "manufacturer": "Ipca",
   "description": "Valsartan medication for cardiovascular conditions.",
   "uses": [
@@ -3085,14 +3001,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "valsartan",
     "general care"
   ],
-  "barcode": "8901030200028"
+    barcode: "",
 },
   {
   "id": "279",
@@ -3101,7 +3017,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Nebicard",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 341,
   "manufacturer": "Cipla",
   "description": "Nebivolol medication for cardiovascular conditions.",
   "uses": [
@@ -3124,14 +3039,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "nebivolol",
     "general care"
   ],
-  "barcode": "8901030200029"
+    barcode: "",
 },
   {
   "id": "280",
@@ -3140,7 +3055,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Olmat",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 11,
   "manufacturer": "Mankind",
   "description": "Olmesartan medication for cardiovascular conditions.",
   "uses": [
@@ -3163,14 +3077,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "olmesartan",
     "general care"
   ],
-  "barcode": "8901030200030"
+    barcode: "",
 },
   {
   "id": "281",
@@ -3179,7 +3093,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Lanoxin",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 191,
   "manufacturer": "Macleods",
   "description": "Digoxin medication for cardiovascular conditions.",
   "uses": [
@@ -3202,14 +3115,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "digoxin",
     "general care"
   ],
-  "barcode": "8901030200031"
+    barcode: "",
 },
   {
   "id": "282",
@@ -3218,7 +3131,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Warf",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 65,
   "manufacturer": "Micro Labs",
   "description": "Warfarin medication for cardiovascular conditions.",
   "uses": [
@@ -3241,14 +3153,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "warfarin",
     "general care"
   ],
-  "barcode": "8901030200032"
+    barcode: "",
 },
   {
   "id": "283",
@@ -3257,7 +3169,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Ecosprin",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 139,
   "manufacturer": "Mankind",
   "description": "Aspirin medication for cardiovascular conditions.",
   "uses": [
@@ -3280,14 +3191,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "aspirin",
     "general care"
   ],
-  "barcode": "8901030200033"
+    barcode: "",
 },
   {
   "id": "284",
@@ -3296,7 +3207,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Imdur",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 370,
   "manufacturer": "Lupin",
   "description": "Isosorbide medication for cardiovascular conditions.",
   "uses": [
@@ -3319,14 +3229,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "isosorbide",
     "general care"
   ],
-  "barcode": "8901030200034"
+    barcode: "",
 },
   {
   "id": "285",
@@ -3335,7 +3245,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Glynase",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 379,
   "manufacturer": "Macleods",
   "description": "Glipizide medication for diabetes conditions.",
   "uses": [
@@ -3358,14 +3267,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "glipizide",
     "general care"
   ],
-  "barcode": "8901030200035"
+    barcode: "",
 },
   {
   "id": "286",
@@ -3374,7 +3283,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Januvia",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 197,
   "manufacturer": "Dr. Reddy's",
   "description": "Sitagliptin medication for diabetes conditions.",
   "uses": [
@@ -3397,14 +3305,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "sitagliptin",
     "general care"
   ],
-  "barcode": "8901030200036"
+    barcode: "",
 },
   {
   "id": "287",
@@ -3413,7 +3321,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Galvus",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 344,
   "manufacturer": "Ipca",
   "description": "Vildagliptin medication for diabetes conditions.",
   "uses": [
@@ -3436,14 +3343,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "vildagliptin",
     "general care"
   ],
-  "barcode": "8901030200037"
+    barcode: "",
 },
   {
   "id": "288",
@@ -3452,7 +3359,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Jardiance",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 343,
   "manufacturer": "Zydus",
   "description": "Empagliflozin medication for diabetes conditions.",
   "uses": [
@@ -3475,14 +3381,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "empagliflozin",
     "general care"
   ],
-  "barcode": "8901030200038"
+    barcode: "",
 },
   {
   "id": "289",
@@ -3491,7 +3397,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Pioz",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 142,
   "manufacturer": "Cadila",
   "description": "Pioglitazone medication for diabetes conditions.",
   "uses": [
@@ -3514,14 +3419,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "pioglitazone",
     "general care"
   ],
-  "barcode": "8901030200039"
+    barcode: "",
 },
   {
   "id": "290",
@@ -3530,7 +3435,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Glizid",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 130,
   "manufacturer": "Cadila",
   "description": "Gliclazide medication for diabetes conditions.",
   "uses": [
@@ -3553,14 +3457,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "gliclazide",
     "general care"
   ],
-  "barcode": "8901030200040"
+    barcode: "",
 },
   {
   "id": "291",
@@ -3569,7 +3473,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Forxiga",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 159,
   "manufacturer": "Torrent",
   "description": "Dapagliflozin medication for diabetes conditions.",
   "uses": [
@@ -3592,14 +3495,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "dapagliflozin",
     "general care"
   ],
-  "barcode": "8901030200041"
+    barcode: "",
 },
   {
   "id": "292",
@@ -3608,7 +3511,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Trajenta",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 21,
   "manufacturer": "Intas",
   "description": "Linagliptin medication for diabetes conditions.",
   "uses": [
@@ -3631,14 +3533,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "linagliptin",
     "general care"
   ],
-  "barcode": "8901030200042"
+    barcode: "",
 },
   {
   "id": "293",
@@ -3647,7 +3549,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Invokana",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 235,
   "manufacturer": "Ipca",
   "description": "Canagliflozin medication for diabetes conditions.",
   "uses": [
@@ -3670,14 +3571,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "canagliflozin",
     "general care"
   ],
-  "barcode": "8901030200043"
+    barcode: "",
 },
   {
   "id": "294",
@@ -3686,7 +3587,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Tenali",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 279,
   "manufacturer": "Sun Pharma",
   "description": "Teneligliptin medication for diabetes conditions.",
   "uses": [
@@ -3709,14 +3609,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "teneligliptin",
     "general care"
   ],
-  "barcode": "8901030200044"
+    barcode: "",
 },
   {
   "id": "295",
@@ -3725,7 +3625,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Glucobay",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 420,
   "manufacturer": "Ipca",
   "description": "Acarbose medication for diabetes conditions.",
   "uses": [
@@ -3748,14 +3647,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "acarbose",
     "general care"
   ],
-  "barcode": "8901030200045"
+    barcode: "",
 },
   {
   "id": "296",
@@ -3764,7 +3663,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Volix",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 17,
   "manufacturer": "Cadila",
   "description": "Voglibose medication for diabetes conditions.",
   "uses": [
@@ -3787,14 +3685,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "voglibose",
     "general care"
   ],
-  "barcode": "8901030200046"
+    barcode: "",
 },
   {
   "id": "297",
@@ -3803,7 +3701,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Pan",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 130,
   "manufacturer": "Dr. Reddy's",
   "description": "Pantoprazole medication for gastrointestinal conditions.",
   "uses": [
@@ -3826,14 +3723,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "pantoprazole",
     "general care"
   ],
-  "barcode": "8901030200047"
+    barcode: "",
 },
   {
   "id": "298",
@@ -3842,7 +3739,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Razo",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 49,
   "manufacturer": "Ipca",
   "description": "Rabeprazole medication for gastrointestinal conditions.",
   "uses": [
@@ -3865,14 +3761,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "rabeprazole",
     "general care"
   ],
-  "barcode": "8901030200048"
+    barcode: "",
 },
   {
   "id": "299",
@@ -3881,7 +3777,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Domstal",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 80,
   "manufacturer": "Ipca",
   "description": "Domperidone medication for gastrointestinal conditions.",
   "uses": [
@@ -3904,14 +3799,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "domperidone",
     "general care"
   ],
-  "barcode": "8901030200049"
+    barcode: "",
 },
   {
   "id": "300",
@@ -3920,7 +3815,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Emeset",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 21,
   "manufacturer": "Dr. Reddy's",
   "description": "Ondansetron medication for gastrointestinal conditions.",
   "uses": [
@@ -3943,14 +3837,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "ondansetron",
     "general care"
   ],
-  "barcode": "8901030200050"
+    barcode: "",
 },
   {
   "id": "301",
@@ -3959,7 +3853,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Zinetac",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 285,
   "manufacturer": "Mankind",
   "description": "Ranitidine medication for gastrointestinal conditions.",
   "uses": [
@@ -3982,14 +3875,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "ranitidine",
     "general care"
   ],
-  "barcode": "8901030200051"
+    barcode: "",
 },
   {
   "id": "302",
@@ -3998,7 +3891,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Sucrafil",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 231,
   "manufacturer": "Dr. Reddy's",
   "description": "Sucralfate medication for gastrointestinal conditions.",
   "uses": [
@@ -4021,14 +3913,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "sucralfate",
     "general care"
   ],
-  "barcode": "8901030200052"
+    barcode: "",
 },
   {
   "id": "303",
@@ -4037,7 +3929,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Duphalac",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 114,
   "manufacturer": "Macleods",
   "description": "Lactulose medication for gastrointestinal conditions.",
   "uses": [
@@ -4060,14 +3951,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "lactulose",
     "general care"
   ],
-  "barcode": "8901030200053"
+    barcode: "",
 },
   {
   "id": "304",
@@ -4076,7 +3967,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Imodium",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 30,
   "manufacturer": "Intas",
   "description": "Loperamide medication for gastrointestinal conditions.",
   "uses": [
@@ -4099,14 +3989,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "loperamide",
     "general care"
   ],
-  "barcode": "8901030200054"
+    barcode: "",
 },
   {
   "id": "305",
@@ -4115,7 +4005,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Perinorm",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 366,
   "manufacturer": "Dr. Reddy's",
   "description": "Metoclopramide medication for gastrointestinal conditions.",
   "uses": [
@@ -4138,14 +4027,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "metoclopramide",
     "general care"
   ],
-  "barcode": "8901030200055"
+    barcode: "",
 },
   {
   "id": "306",
@@ -4154,7 +4043,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Neksium",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 442,
   "manufacturer": "Glenmark",
   "description": "Esomeprazole medication for gastrointestinal conditions.",
   "uses": [
@@ -4177,14 +4065,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "esomeprazole",
     "general care"
   ],
-  "barcode": "8901030200056"
+    barcode: "",
 },
   {
   "id": "307",
@@ -4193,7 +4081,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Drotin",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 211,
   "manufacturer": "Zydus",
   "description": "Drotaverine medication for gastrointestinal conditions.",
   "uses": [
@@ -4216,14 +4103,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "drotaverine",
     "general care"
   ],
-  "barcode": "8901030200057"
+    barcode: "",
 },
   {
   "id": "308",
@@ -4232,7 +4119,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Colospa",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 235,
   "manufacturer": "Lupin",
   "description": "Mebeverine medication for gastrointestinal conditions.",
   "uses": [
@@ -4255,14 +4141,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "mebeverine",
     "general care"
   ],
-  "barcode": "8901030200058"
+    barcode: "",
 },
   {
   "id": "309",
@@ -4271,7 +4157,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Pepto",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 208,
   "manufacturer": "Cipla",
   "description": "Bismuth Subsalicylate medication for gastrointestinal conditions.",
   "uses": [
@@ -4294,14 +4179,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "bismuth subsalicylate",
     "general care"
   ],
-  "barcode": "8901030200059"
+    barcode: "",
 },
   {
   "id": "310",
@@ -4310,7 +4195,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Famtac",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 141,
   "manufacturer": "Lupin",
   "description": "Famotidine medication for gastrointestinal conditions.",
   "uses": [
@@ -4333,14 +4217,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "famotidine",
     "general care"
   ],
-  "barcode": "8901030200060"
+    barcode: "",
 },
   {
   "id": "311",
@@ -4349,7 +4233,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Lanzol",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 139,
   "manufacturer": "Alkem",
   "description": "Lansoprazole medication for gastrointestinal conditions.",
   "uses": [
@@ -4372,14 +4255,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "lansoprazole",
     "general care"
   ],
-  "barcode": "8901030200061"
+    barcode: "",
 },
   {
   "id": "312",
@@ -4388,7 +4271,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Montair",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 63,
   "manufacturer": "Macleods",
   "description": "Montelukast medication for respiratory conditions.",
   "uses": [
@@ -4411,14 +4293,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "montelukast",
     "general care"
   ],
-  "barcode": "8901030200062"
+    barcode: "",
 },
   {
   "id": "313",
@@ -4427,7 +4309,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Asthalin",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 429,
   "manufacturer": "Ipca",
   "description": "Salbutamol medication for respiratory conditions.",
   "uses": [
@@ -4450,14 +4331,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "salbutamol",
     "general care"
   ],
-  "barcode": "8901030200063"
+    barcode: "",
 },
   {
   "id": "314",
@@ -4466,7 +4347,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Budecort",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 296,
   "manufacturer": "Cadila",
   "description": "Budesonide medication for respiratory conditions.",
   "uses": [
@@ -4489,14 +4369,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "budesonide",
     "general care"
   ],
-  "barcode": "8901030200064"
+    barcode: "",
 },
   {
   "id": "315",
@@ -4505,7 +4385,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Deriphyllin",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 284,
   "manufacturer": "Torrent",
   "description": "Theophylline medication for respiratory conditions.",
   "uses": [
@@ -4528,14 +4407,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "theophylline",
     "general care"
   ],
-  "barcode": "8901030200065"
+    barcode: "",
 },
   {
   "id": "316",
@@ -4544,7 +4423,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Levolin",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 98,
   "manufacturer": "Sun Pharma",
   "description": "Levosalbutamol medication for respiratory conditions.",
   "uses": [
@@ -4567,14 +4445,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "levosalbutamol",
     "general care"
   ],
-  "barcode": "8901030200066"
+    barcode: "",
 },
   {
   "id": "317",
@@ -4583,7 +4461,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Bambudil",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 409,
   "manufacturer": "Cipla",
   "description": "Bambuterol medication for respiratory conditions.",
   "uses": [
@@ -4606,14 +4483,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "bambuterol",
     "general care"
   ],
-  "barcode": "8901030200067"
+    barcode: "",
 },
   {
   "id": "318",
@@ -4622,7 +4499,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Ipravent",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 189,
   "manufacturer": "Intas",
   "description": "Ipratropium medication for respiratory conditions.",
   "uses": [
@@ -4645,14 +4521,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "ipratropium",
     "general care"
   ],
-  "barcode": "8901030200068"
+    barcode: "",
 },
   {
   "id": "319",
@@ -4661,7 +4537,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Dex",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 37,
   "manufacturer": "Cadila",
   "description": "Dextromethorphan medication for respiratory conditions.",
   "uses": [
@@ -4684,14 +4559,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "dextromethorphan",
     "general care"
   ],
-  "barcode": "8901030200069"
+    barcode: "",
 },
   {
   "id": "320",
@@ -4700,7 +4575,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Mucinex",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 411,
   "manufacturer": "Sun Pharma",
   "description": "Guaifenesin medication for respiratory conditions.",
   "uses": [
@@ -4723,14 +4597,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "guaifenesin",
     "general care"
   ],
-  "barcode": "8901030200070"
+    barcode: "",
 },
   {
   "id": "321",
@@ -4739,7 +4613,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "CPM",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 141,
   "manufacturer": "Cadila",
   "description": "Chlorpheniramine medication for respiratory conditions.",
   "uses": [
@@ -4762,14 +4635,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "chlorpheniramine",
     "general care"
   ],
-  "barcode": "8901030200071"
+    barcode: "",
 },
   {
   "id": "322",
@@ -4778,7 +4651,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Allegra",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 31,
   "manufacturer": "Intas",
   "description": "Fexofenadine medication for respiratory conditions.",
   "uses": [
@@ -4801,14 +4673,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "fexofenadine",
     "general care"
   ],
-  "barcode": "8901030200072"
+    barcode: "",
 },
   {
   "id": "323",
@@ -4817,7 +4689,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Xyzal",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 61,
   "manufacturer": "Mankind",
   "description": "Levocetirizine medication for respiratory conditions.",
   "uses": [
@@ -4840,14 +4711,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "levocetirizine",
     "general care"
   ],
-  "barcode": "8901030200073"
+    barcode: "",
 },
   {
   "id": "324",
@@ -4856,7 +4727,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Betnovate",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 14,
   "manufacturer": "Intas",
   "description": "Betamethasone medication for dermatological conditions.",
   "uses": [
@@ -4879,14 +4749,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Dermatological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "dermatological",
     "betamethasone",
     "general care"
   ],
-  "barcode": "8901030200074"
+    barcode: "",
 },
   {
   "id": "325",
@@ -4895,7 +4765,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Candid",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 291,
   "manufacturer": "Macleods",
   "description": "Clotrimazole medication for dermatological conditions.",
   "uses": [
@@ -4918,14 +4787,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Dermatological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "dermatological",
     "clotrimazole",
     "general care"
   ],
-  "barcode": "8901030200075"
+    barcode: "",
 },
   {
   "id": "326",
@@ -4934,7 +4803,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "T-Bact",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 382,
   "manufacturer": "Zydus",
   "description": "Mupirocin medication for dermatological conditions.",
   "uses": [
@@ -4957,14 +4825,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Dermatological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "dermatological",
     "mupirocin",
     "general care"
   ],
-  "barcode": "8901030200076"
+    barcode: "",
 },
   {
   "id": "327",
@@ -4973,7 +4841,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Nizoral",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 136,
   "manufacturer": "Intas",
   "description": "Ketoconazole medication for dermatological conditions.",
   "uses": [
@@ -4996,14 +4863,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Dermatological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "dermatological",
     "ketoconazole",
     "general care"
   ],
-  "barcode": "8901030200077"
+    barcode: "",
 },
   {
   "id": "328",
@@ -5012,7 +4879,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Forcan",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 285,
   "manufacturer": "Ipca",
   "description": "Fluconazole medication for dermatological conditions.",
   "uses": [
@@ -5035,14 +4901,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Dermatological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "dermatological",
     "fluconazole",
     "general care"
   ],
-  "barcode": "8901030200078"
+    barcode: "",
 },
   {
   "id": "329",
@@ -5051,7 +4917,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Lamisil",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 237,
   "manufacturer": "Mankind",
   "description": "Terbinafine medication for dermatological conditions.",
   "uses": [
@@ -5074,14 +4939,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Dermatological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "dermatological",
     "terbinafine",
     "general care"
   ],
-  "barcode": "8901030200079"
+    barcode: "",
 },
   {
   "id": "330",
@@ -5090,7 +4955,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Zovirax",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 215,
   "manufacturer": "Ipca",
   "description": "Acyclovir medication for dermatological conditions.",
   "uses": [
@@ -5113,14 +4977,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Dermatological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "dermatological",
     "acyclovir",
     "general care"
   ],
-  "barcode": "8901030200080"
+    barcode: "",
 },
   {
   "id": "331",
@@ -5129,7 +4993,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Caladryl",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 44,
   "manufacturer": "Lupin",
   "description": "Calamine Lotion medication for dermatological conditions.",
   "uses": [
@@ -5152,14 +5015,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Dermatological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "dermatological",
     "calamine lotion",
     "general care"
   ],
-  "barcode": "8901030200081"
+    barcode: "",
 },
   {
   "id": "332",
@@ -5168,7 +5031,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Pernox",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 297,
   "manufacturer": "Glenmark",
   "description": "Benzoyl Peroxide medication for dermatological conditions.",
   "uses": [
@@ -5191,14 +5053,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Dermatological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "dermatological",
     "benzoyl peroxide",
     "general care"
   ],
-  "barcode": "8901030200082"
+    barcode: "",
 },
   {
   "id": "333",
@@ -5207,7 +5069,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Tretiva",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 281,
   "manufacturer": "Lupin",
   "description": "Isotretinoin medication for dermatological conditions.",
   "uses": [
@@ -5230,14 +5091,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Dermatological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "dermatological",
     "isotretinoin",
     "general care"
   ],
-  "barcode": "8901030200083"
+    barcode: "",
 },
   {
   "id": "334",
@@ -5246,7 +5107,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Gabapin",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 238,
   "manufacturer": "Intas",
   "description": "Gabapentin medication for neurological/psychiatric conditions.",
   "uses": [
@@ -5269,14 +5129,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "gabapentin",
     "general care"
   ],
-  "barcode": "8901030200084"
+    barcode: "",
 },
   {
   "id": "335",
@@ -5285,7 +5145,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Lyrica",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 274,
   "manufacturer": "Alkem",
   "description": "Pregabalin medication for neurological/psychiatric conditions.",
   "uses": [
@@ -5308,14 +5167,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "pregabalin",
     "general care"
   ],
-  "barcode": "8901030200085"
+    barcode: "",
 },
   {
   "id": "336",
@@ -5324,7 +5183,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Tegretol",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 312,
   "manufacturer": "Cipla",
   "description": "Carbamazepine medication for neurological/psychiatric conditions.",
   "uses": [
@@ -5347,14 +5205,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "carbamazepine",
     "general care"
   ],
-  "barcode": "8901030200086"
+    barcode: "",
 },
   {
   "id": "337",
@@ -5363,7 +5221,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Levipil",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 75,
   "manufacturer": "Alkem",
   "description": "Levetiracetam medication for neurological/psychiatric conditions.",
   "uses": [
@@ -5386,14 +5243,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "levetiracetam",
     "general care"
   ],
-  "barcode": "8901030200087"
+    barcode: "",
 },
   {
   "id": "338",
@@ -5402,7 +5259,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Eptoin",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 182,
   "manufacturer": "Zydus",
   "description": "Phenytoin medication for neurological/psychiatric conditions.",
   "uses": [
@@ -5425,14 +5281,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "phenytoin",
     "general care"
   ],
-  "barcode": "8901030200088"
+    barcode: "",
 },
   {
   "id": "339",
@@ -5441,7 +5297,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Valparin",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 186,
   "manufacturer": "Ipca",
   "description": "Valproate medication for neurological/psychiatric conditions.",
   "uses": [
@@ -5464,14 +5319,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "valproate",
     "general care"
   ],
-  "barcode": "8901030200089"
+    barcode: "",
 },
   {
   "id": "340",
@@ -5480,7 +5335,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Serlift",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 176,
   "manufacturer": "Macleods",
   "description": "Sertraline medication for neurological/psychiatric conditions.",
   "uses": [
@@ -5503,14 +5357,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "sertraline",
     "general care"
   ],
-  "barcode": "8901030200090"
+    barcode: "",
 },
   {
   "id": "341",
@@ -5519,7 +5373,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Nexito",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 111,
   "manufacturer": "Zydus",
   "description": "Escitalopram medication for neurological/psychiatric conditions.",
   "uses": [
@@ -5542,14 +5395,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "escitalopram",
     "general care"
   ],
-  "barcode": "8901030200091"
+    barcode: "",
 },
   {
   "id": "342",
@@ -5558,7 +5411,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Fludac",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 254,
   "manufacturer": "Torrent",
   "description": "Fluoxetine medication for neurological/psychiatric conditions.",
   "uses": [
@@ -5581,14 +5433,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "fluoxetine",
     "general care"
   ],
-  "barcode": "8901030200092"
+    barcode: "",
 },
   {
   "id": "343",
@@ -5597,7 +5449,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Tryptomer",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 63,
   "manufacturer": "Macleods",
   "description": "Amitriptyline medication for neurological/psychiatric conditions.",
   "uses": [
@@ -5620,14 +5471,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "amitriptyline",
     "general care"
   ],
-  "barcode": "8901030200093"
+    barcode: "",
 },
   {
   "id": "344",
@@ -5636,7 +5487,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Alprax",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 421,
   "manufacturer": "Lupin",
   "description": "Alprazolam medication for neurological/psychiatric conditions.",
   "uses": [
@@ -5659,14 +5509,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "alprazolam",
     "general care"
   ],
-  "barcode": "8901030200094"
+    barcode: "",
 },
   {
   "id": "345",
@@ -5675,7 +5525,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Clonotril",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 161,
   "manufacturer": "Sun Pharma",
   "description": "Clonazepam medication for neurological/psychiatric conditions.",
   "uses": [
@@ -5698,14 +5547,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "clonazepam",
     "general care"
   ],
-  "barcode": "8901030200095"
+    barcode: "",
 },
   {
   "id": "346",
@@ -5714,7 +5563,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Voveran",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 389,
   "manufacturer": "Zydus",
   "description": "Diclofenac medication for pain/musculoskeletal conditions.",
   "uses": [
@@ -5737,14 +5585,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Pain/Musculoskeletal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "pain/musculoskeletal",
     "diclofenac",
     "general care"
   ],
-  "barcode": "8901030200096"
+    barcode: "",
 },
   {
   "id": "347",
@@ -5753,7 +5601,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Hifenac",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 32,
   "manufacturer": "Cipla",
   "description": "Aceclofenac medication for pain/musculoskeletal conditions.",
   "uses": [
@@ -5776,14 +5623,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Pain/Musculoskeletal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "pain/musculoskeletal",
     "aceclofenac",
     "general care"
   ],
-  "barcode": "8901030200097"
+    barcode: "",
 },
   {
   "id": "348",
@@ -5792,7 +5639,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Arcoxia",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 33,
   "manufacturer": "Micro Labs",
   "description": "Etoricoxib medication for pain/musculoskeletal conditions.",
   "uses": [
@@ -5815,14 +5661,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Pain/Musculoskeletal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "pain/musculoskeletal",
     "etoricoxib",
     "general care"
   ],
-  "barcode": "8901030200098"
+    barcode: "",
 },
   {
   "id": "349",
@@ -5831,7 +5677,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Ultracet",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 305,
   "manufacturer": "Lupin",
   "description": "Tramadol medication for pain/musculoskeletal conditions.",
   "uses": [
@@ -5854,14 +5699,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Pain/Musculoskeletal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "pain/musculoskeletal",
     "tramadol",
     "general care"
   ],
-  "barcode": "8901030200099"
+    barcode: "",
 },
   {
   "id": "350",
@@ -5870,7 +5715,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Dolonex",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 275,
   "manufacturer": "Macleods",
   "description": "Piroxicam medication for pain/musculoskeletal conditions.",
   "uses": [
@@ -5893,14 +5737,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Pain/Musculoskeletal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "pain/musculoskeletal",
     "piroxicam",
     "general care"
   ],
-  "barcode": "8901030200100"
+    barcode: "",
 },
   {
   "id": "351",
@@ -5909,7 +5753,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Naprosyn",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 398,
   "manufacturer": "Dr. Reddy's",
   "description": "Naproxen medication for pain/musculoskeletal conditions.",
   "uses": [
@@ -5932,14 +5775,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Pain/Musculoskeletal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "pain/musculoskeletal",
     "naproxen",
     "general care"
   ],
-  "barcode": "8901030200101"
+    barcode: "",
 },
   {
   "id": "352",
@@ -5948,7 +5791,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Myoril",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 34,
   "manufacturer": "Torrent",
   "description": "Thiocolchicoside medication for pain/musculoskeletal conditions.",
   "uses": [
@@ -5971,14 +5813,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Pain/Musculoskeletal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "pain/musculoskeletal",
     "thiocolchicoside",
     "general care"
   ],
-  "barcode": "8901030200102"
+    barcode: "",
 },
   {
   "id": "353",
@@ -5987,7 +5829,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Sirdalud",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 423,
   "manufacturer": "Cipla",
   "description": "Tizanidine medication for pain/musculoskeletal conditions.",
   "uses": [
@@ -6010,14 +5851,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Pain/Musculoskeletal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "pain/musculoskeletal",
     "tizanidine",
     "general care"
   ],
-  "barcode": "8901030200103"
+    barcode: "",
 },
   {
   "id": "354",
@@ -6026,7 +5867,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Robinax",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 193,
   "manufacturer": "Cipla",
   "description": "Methocarbamol medication for pain/musculoskeletal conditions.",
   "uses": [
@@ -6049,14 +5889,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Pain/Musculoskeletal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "pain/musculoskeletal",
     "methocarbamol",
     "general care"
   ],
-  "barcode": "8901030200104"
+    barcode: "",
 },
   {
   "id": "355",
@@ -6065,7 +5905,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Palexia",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 102,
   "manufacturer": "Alkem",
   "description": "Tapentadol medication for pain/musculoskeletal conditions.",
   "uses": [
@@ -6088,14 +5927,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Pain/Musculoskeletal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "pain/musculoskeletal",
     "tapentadol",
     "general care"
   ],
-  "barcode": "8901030200105"
+    barcode: "",
 },
   {
   "id": "356",
@@ -6104,7 +5943,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Calcirol",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 260,
   "manufacturer": "Torrent",
   "description": "Vitamin D3 medication for vitamins/supplements conditions.",
   "uses": [
@@ -6127,14 +5965,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "vitamin d3",
     "general care"
   ],
-  "barcode": "8901030200106"
+    barcode: "",
 },
   {
   "id": "357",
@@ -6143,7 +5981,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Shelcal",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 286,
   "manufacturer": "Cadila",
   "description": "Calcium Carbonate medication for vitamins/supplements conditions.",
   "uses": [
@@ -6166,14 +6003,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "calcium carbonate",
     "general care"
   ],
-  "barcode": "8901030200107"
+    barcode: "",
 },
   {
   "id": "358",
@@ -6182,7 +6019,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Autrin",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 124,
   "manufacturer": "Macleods",
   "description": "Ferrous Sulfate medication for vitamins/supplements conditions.",
   "uses": [
@@ -6205,14 +6041,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "ferrous sulfate",
     "general care"
   ],
-  "barcode": "8901030200108"
+    barcode: "",
 },
   {
   "id": "359",
@@ -6221,7 +6057,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Becosules",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 191,
   "manufacturer": "Macleods",
   "description": "B-Complex medication for vitamins/supplements conditions.",
   "uses": [
@@ -6244,14 +6079,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "b-complex",
     "general care"
   ],
-  "barcode": "8901030200109"
+    barcode: "",
 },
   {
   "id": "360",
@@ -6260,7 +6095,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Folvite",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 244,
   "manufacturer": "Zydus",
   "description": "Folic Acid medication for vitamins/supplements conditions.",
   "uses": [
@@ -6283,14 +6117,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "folic acid",
     "general care"
   ],
-  "barcode": "8901030200110"
+    barcode: "",
 },
   {
   "id": "361",
@@ -6299,7 +6133,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Limcee",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 109,
   "manufacturer": "Cadila",
   "description": "Vitamin C medication for vitamins/supplements conditions.",
   "uses": [
@@ -6322,14 +6155,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "vitamin c",
     "general care"
   ],
-  "barcode": "8901030200111"
+    barcode: "",
 },
   {
   "id": "362",
@@ -6338,7 +6171,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Zincovit",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 331,
   "manufacturer": "Cipla",
   "description": "Zinc Sulfate medication for vitamins/supplements conditions.",
   "uses": [
@@ -6361,14 +6193,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "zinc sulfate",
     "general care"
   ],
-  "barcode": "8901030200112"
+    barcode: "",
 },
   {
   "id": "363",
@@ -6377,7 +6209,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Maxepa",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 191,
   "manufacturer": "Ipca",
   "description": "Omega-3 medication for vitamins/supplements conditions.",
   "uses": [
@@ -6400,14 +6231,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "omega-3",
     "general care"
   ],
-  "barcode": "8901030200113"
+    barcode: "",
 },
   {
   "id": "364",
@@ -6416,7 +6247,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Meconerve",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 447,
   "manufacturer": "Mankind",
   "description": "Methylcobalamin medication for vitamins/supplements conditions.",
   "uses": [
@@ -6439,14 +6269,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "methylcobalamin",
     "general care"
   ],
-  "barcode": "8901030200114"
+    barcode: "",
 },
   {
   "id": "365",
@@ -6455,7 +6285,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Supradyn",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 79,
   "manufacturer": "Macleods",
   "description": "Multivitamin medication for vitamins/supplements conditions.",
   "uses": [
@@ -6478,14 +6307,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "multivitamin",
     "general care"
   ],
-  "barcode": "8901030200115"
+    barcode: "",
 },
   {
   "id": "366",
@@ -6494,7 +6323,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Evion",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 18,
   "manufacturer": "Torrent",
   "description": "Vitamin E medication for vitamins/supplements conditions.",
   "uses": [
@@ -6517,14 +6345,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "vitamin e",
     "general care"
   ],
-  "barcode": "8901030200116"
+    barcode: "",
 },
   {
   "id": "367",
@@ -6533,7 +6361,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Dexorange",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 252,
   "manufacturer": "Alkem",
   "description": "Iron+Folic Acid medication for vitamins/supplements conditions.",
   "uses": [
@@ -6556,14 +6383,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "iron+folic acid",
     "general care"
   ],
-  "barcode": "8901030200117"
+    barcode: "",
 },
   {
   "id": "368",
@@ -6572,7 +6399,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Hairbless",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 168,
   "manufacturer": "Dr. Reddy's",
   "description": "Biotin medication for vitamins/supplements conditions.",
   "uses": [
@@ -6595,14 +6421,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "biotin",
     "general care"
   ],
-  "barcode": "8901030200118"
+    barcode: "",
 },
   {
   "id": "369",
@@ -6611,7 +6437,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Quten",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 76,
   "manufacturer": "Ipca",
   "description": "CoQ10 medication for vitamins/supplements conditions.",
   "uses": [
@@ -6634,14 +6459,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "coq10",
     "general care"
   ],
-  "barcode": "8901030200119"
+    barcode: "",
 },
   {
   "id": "370",
@@ -6650,7 +6475,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Nurokind",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 291,
   "manufacturer": "Intas",
   "description": "Vitamin B12 medication for vitamins/supplements conditions.",
   "uses": [
@@ -6673,14 +6497,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "vitamin b12",
     "general care"
   ],
-  "barcode": "8901030200120"
+    barcode: "",
 },
   {
   "id": "371",
@@ -6689,7 +6513,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Hajmola",
   "strength": "Standard",
   "form": "Syrup/Balm",
-  "price": 62,
   "manufacturer": "Lupin",
   "description": "Hajmola medication for ayurvedic/otc conditions.",
   "uses": [
@@ -6712,14 +6535,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Ayurvedic/OTC",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ayurvedic/otc",
     "hajmola",
     "general care"
   ],
-  "barcode": "8901030200121"
+    barcode: "",
 },
   {
   "id": "372",
@@ -6728,7 +6551,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Vicks",
   "strength": "Standard",
   "form": "Syrup/Balm",
-  "price": 354,
   "manufacturer": "Torrent",
   "description": "Vicks VapoRub medication for ayurvedic/otc conditions.",
   "uses": [
@@ -6751,14 +6573,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Ayurvedic/OTC",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ayurvedic/otc",
     "vicks vaporub",
     "general care"
   ],
-  "barcode": "8901030200122"
+    barcode: "",
 },
   {
   "id": "373",
@@ -6767,7 +6589,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Zandu",
   "strength": "Standard",
   "form": "Syrup/Balm",
-  "price": 349,
   "manufacturer": "Ipca",
   "description": "Zandu Balm medication for ayurvedic/otc conditions.",
   "uses": [
@@ -6790,14 +6611,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Ayurvedic/OTC",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ayurvedic/otc",
     "zandu balm",
     "general care"
   ],
-  "barcode": "8901030200123"
+    barcode: "",
 },
   {
   "id": "374",
@@ -6806,7 +6627,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Honitus",
   "strength": "Standard",
   "form": "Syrup/Balm",
-  "price": 165,
   "manufacturer": "Micro Labs",
   "description": "Dabur Honitus medication for ayurvedic/otc conditions.",
   "uses": [
@@ -6829,14 +6649,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Ayurvedic/OTC",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ayurvedic/otc",
     "dabur honitus",
     "general care"
   ],
-  "barcode": "8901030200124"
+    barcode: "",
 },
   {
   "id": "375",
@@ -6845,7 +6665,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Tulsi",
   "strength": "Standard",
   "form": "Syrup/Balm",
-  "price": 401,
   "manufacturer": "Glenmark",
   "description": "Tulsi drops medication for ayurvedic/otc conditions.",
   "uses": [
@@ -6868,14 +6687,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Ayurvedic/OTC",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ayurvedic/otc",
     "tulsi drops",
     "general care"
   ],
-  "barcode": "8901030200125"
+    barcode: "",
 },
   {
   "id": "376",
@@ -6884,7 +6703,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Dabur",
   "strength": "Standard",
   "form": "Syrup/Balm",
-  "price": 62,
   "manufacturer": "Glenmark",
   "description": "Chyawanprash medication for ayurvedic/otc conditions.",
   "uses": [
@@ -6907,14 +6725,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Ayurvedic/OTC",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ayurvedic/otc",
     "chyawanprash",
     "general care"
   ],
-  "barcode": "8901030200126"
+    barcode: "",
 },
   {
   "id": "377",
@@ -6923,7 +6741,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Zandu",
   "strength": "Standard",
   "form": "Syrup/Balm",
-  "price": 296,
   "manufacturer": "Zydus",
   "description": "Triphala medication for ayurvedic/otc conditions.",
   "uses": [
@@ -6946,14 +6763,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Ayurvedic/OTC",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ayurvedic/otc",
     "triphala",
     "general care"
   ],
-  "barcode": "8901030200127"
+    barcode: "",
 },
   {
   "id": "378",
@@ -6962,7 +6779,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Himalaya",
   "strength": "Standard",
   "form": "Syrup/Balm",
-  "price": 445,
   "manufacturer": "Ipca",
   "description": "Ashwagandha medication for ayurvedic/otc conditions.",
   "uses": [
@@ -6985,14 +6801,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Ayurvedic/OTC",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ayurvedic/otc",
     "ashwagandha",
     "general care"
   ],
-  "barcode": "8901030200128"
+    barcode: "",
 },
   {
   "id": "379",
@@ -7001,7 +6817,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Himalaya",
   "strength": "Standard",
   "form": "Syrup/Balm",
-  "price": 153,
   "manufacturer": "Cadila",
   "description": "Liv 52 medication for ayurvedic/otc conditions.",
   "uses": [
@@ -7024,14 +6839,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Ayurvedic/OTC",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ayurvedic/otc",
     "liv 52",
     "general care"
   ],
-  "barcode": "8901030200129"
+    barcode: "",
 },
   {
   "id": "380",
@@ -7040,7 +6855,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Benadryl",
   "strength": "Standard",
   "form": "Syrup/Balm",
-  "price": 194,
   "manufacturer": "Ipca",
   "description": "Benadryl Cough Syrup medication for ayurvedic/otc conditions.",
   "uses": [
@@ -7063,14 +6877,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Ayurvedic/OTC",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ayurvedic/otc",
     "benadryl cough syrup",
     "general care"
   ],
-  "barcode": "8901030200130"
+    barcode: "",
 },
   {
   "id": "381",
@@ -7079,7 +6893,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Thyronorm",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 372,
   "manufacturer": "Dr. Reddy's",
   "description": "Levothyroxine medication for hormonal/thyroid conditions.",
   "uses": [
@@ -7102,14 +6915,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Hormonal/Thyroid",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "hormonal/thyroid",
     "levothyroxine",
     "general care"
   ],
-  "barcode": "8901030200131"
+    barcode: "",
 },
   {
   "id": "382",
@@ -7118,7 +6931,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Neomercazole",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 168,
   "manufacturer": "Ipca",
   "description": "Methimazole medication for hormonal/thyroid conditions.",
   "uses": [
@@ -7141,14 +6953,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Hormonal/Thyroid",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "hormonal/thyroid",
     "methimazole",
     "general care"
   ],
-  "barcode": "8901030200132"
+    barcode: "",
 },
   {
   "id": "383",
@@ -7157,7 +6969,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Susten",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 221,
   "manufacturer": "Intas",
   "description": "Progesterone medication for hormonal/thyroid conditions.",
   "uses": [
@@ -7180,14 +6991,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Hormonal/Thyroid",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "hormonal/thyroid",
     "progesterone",
     "general care"
   ],
-  "barcode": "8901030200133"
+    barcode: "",
 },
   {
   "id": "384",
@@ -7196,7 +7007,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Progynova",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 101,
   "manufacturer": "Sun Pharma",
   "description": "Estradiol medication for hormonal/thyroid conditions.",
   "uses": [
@@ -7219,14 +7029,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Hormonal/Thyroid",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "hormonal/thyroid",
     "estradiol",
     "general care"
   ],
-  "barcode": "8901030200134"
+    barcode: "",
 },
   {
   "id": "385",
@@ -7235,7 +7045,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Testoviron",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 333,
   "manufacturer": "Mankind",
   "description": "Testosterone medication for hormonal/thyroid conditions.",
   "uses": [
@@ -7258,14 +7067,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Hormonal/Thyroid",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "hormonal/thyroid",
     "testosterone",
     "general care"
   ],
-  "barcode": "8901030200135"
+    barcode: "",
 },
   {
   "id": "386",
@@ -7274,7 +7083,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Wysolone",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 174,
   "manufacturer": "Dr. Reddy's",
   "description": "Prednisolone medication for hormonal/thyroid conditions.",
   "uses": [
@@ -7297,14 +7105,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Hormonal/Thyroid",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "hormonal/thyroid",
     "prednisolone",
     "general care"
   ],
-  "barcode": "8901030200136"
+    barcode: "",
 },
   {
   "id": "387",
@@ -7313,7 +7121,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Dexona",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 405,
   "manufacturer": "Sun Pharma",
   "description": "Dexamethasone medication for hormonal/thyroid conditions.",
   "uses": [
@@ -7336,14 +7143,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Hormonal/Thyroid",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "hormonal/thyroid",
     "dexamethasone",
     "general care"
   ],
-  "barcode": "8901030200137"
+    barcode: "",
 },
   {
   "id": "388",
@@ -7352,7 +7159,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Hisone",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 392,
   "manufacturer": "Micro Labs",
   "description": "Hydrocortisone medication for hormonal/thyroid conditions.",
   "uses": [
@@ -7375,14 +7181,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Hormonal/Thyroid",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "hormonal/thyroid",
     "hydrocortisone",
     "general care"
   ],
-  "barcode": "8901030200138"
+    barcode: "",
 },
   {
   "id": "389",
@@ -7391,7 +7197,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Urimax",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 396,
   "manufacturer": "Intas",
   "description": "Tamsulosin medication for urological conditions.",
   "uses": [
@@ -7414,14 +7219,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Urological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "urological",
     "tamsulosin",
     "general care"
   ],
-  "barcode": "8901030200139"
+    barcode: "",
 },
   {
   "id": "390",
@@ -7430,7 +7235,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Manforce",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 146,
   "manufacturer": "Cipla",
   "description": "Sildenafil medication for urological conditions.",
   "uses": [
@@ -7453,14 +7257,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Urological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "urological",
     "sildenafil",
     "general care"
   ],
-  "barcode": "8901030200140"
+    barcode: "",
 },
   {
   "id": "391",
@@ -7469,7 +7273,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Megalis",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 175,
   "manufacturer": "Torrent",
   "description": "Tadalafil medication for urological conditions.",
   "uses": [
@@ -7492,14 +7295,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Urological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "urological",
     "tadalafil",
     "general care"
   ],
-  "barcode": "8901030200141"
+    barcode: "",
 },
   {
   "id": "392",
@@ -7508,7 +7311,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Finpecia",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 184,
   "manufacturer": "Glenmark",
   "description": "Finasteride medication for urological conditions.",
   "uses": [
@@ -7531,14 +7333,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Urological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "urological",
     "finasteride",
     "general care"
   ],
-  "barcode": "8901030200142"
+    barcode: "",
 },
   {
   "id": "393",
@@ -7547,7 +7349,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Duprost",
   "strength": "Standard",
   "form": "Tablet",
-  "price": 416,
   "manufacturer": "Macleods",
   "description": "Dutasteride medication for urological conditions.",
   "uses": [
@@ -7570,14 +7371,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Urological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "urological",
     "dutasteride",
     "general care"
   ],
-  "barcode": "8901030200143"
+    barcode: "",
 },
   {
   "id": "394",
@@ -7586,7 +7387,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Glucomol",
   "strength": "Standard",
   "form": "Drops",
-  "price": 281,
   "manufacturer": "Cadila",
   "description": "Timolol medication for ophthalmological conditions.",
   "uses": [
@@ -7609,14 +7409,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Ophthalmological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ophthalmological",
     "timolol",
     "general care"
   ],
-  "barcode": "8901030200144"
+    barcode: "",
 },
   {
   "id": "395",
@@ -7625,7 +7425,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Xalatan",
   "strength": "Standard",
   "form": "Drops",
-  "price": 181,
   "manufacturer": "Torrent",
   "description": "Latanoprost medication for ophthalmological conditions.",
   "uses": [
@@ -7648,14 +7447,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Ophthalmological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ophthalmological",
     "latanoprost",
     "general care"
   ],
-  "barcode": "8901030200145"
+    barcode: "",
 },
   {
   "id": "396",
@@ -7664,7 +7463,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Ciplox",
   "strength": "Standard",
   "form": "Drops",
-  "price": 342,
   "manufacturer": "Ipca",
   "description": "Ciprofloxacin Eye Drops medication for ophthalmological conditions.",
   "uses": [
@@ -7687,14 +7485,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Ophthalmological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ophthalmological",
     "ciprofloxacin eye drops",
     "general care"
   ],
-  "barcode": "8901030200146"
+    barcode: "",
 },
   {
   "id": "397",
@@ -7703,7 +7501,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Vigamox",
   "strength": "Standard",
   "form": "Drops",
-  "price": 251,
   "manufacturer": "Ipca",
   "description": "Moxifloxacin Eye Drops medication for ophthalmological conditions.",
   "uses": [
@@ -7726,14 +7523,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Ophthalmological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ophthalmological",
     "moxifloxacin eye drops",
     "general care"
   ],
-  "barcode": "8901030200147"
+    barcode: "",
 },
   {
   "id": "398",
@@ -7742,7 +7539,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Refresh Tears",
   "strength": "Standard",
   "form": "Drops",
-  "price": 209,
   "manufacturer": "Alkem",
   "description": "Artificial Tears medication for ophthalmological conditions.",
   "uses": [
@@ -7765,14 +7561,14 @@ export const medicineDatabase: Medicine[] = [
     "Consult doctor if pregnant"
   ],
   "category": "Ophthalmological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ophthalmological",
     "artificial tears",
     "general care"
   ],
-  "barcode": "8901030200148"
+    barcode: "",
 },
   {
   "id": "400",
@@ -7781,7 +7577,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Minoz",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 437,
   "manufacturer": "Glenmark",
   "description": "Minocycline prescribed for antibiotics health.",
   "uses": [
@@ -7802,13 +7597,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "general care"
   ],
-  "barcode": "8901030300000"
+    barcode: "",
 },
   {
   "id": "401",
@@ -7817,7 +7612,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Zefu",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 265,
   "manufacturer": "Dr. Reddy's",
   "description": "Cefuroxime prescribed for antibiotics health.",
   "uses": [
@@ -7838,13 +7632,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "general care"
   ],
-  "barcode": "8901030300001"
+    barcode: "",
 },
   {
   "id": "402",
@@ -7853,7 +7647,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Farobact",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 95,
   "manufacturer": "Glenmark",
   "description": "Faropenem prescribed for antibiotics health.",
   "uses": [
@@ -7874,13 +7667,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "general care"
   ],
-  "barcode": "8901030300002"
+    barcode: "",
 },
   {
   "id": "403",
@@ -7889,7 +7682,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Sparmac",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 87,
   "manufacturer": "Micro Labs",
   "description": "Sparfloxacin prescribed for antibiotics health.",
   "uses": [
@@ -7910,13 +7702,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "general care"
   ],
-  "barcode": "8901030300003"
+    barcode: "",
 },
   {
   "id": "404",
@@ -7925,7 +7717,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Sefdin",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 61,
   "manufacturer": "Ipca",
   "description": "Cefdinir prescribed for antibiotics health.",
   "uses": [
@@ -7946,13 +7737,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "general care"
   ],
-  "barcode": "8901030300004"
+    barcode: "",
 },
   {
   "id": "405",
@@ -7961,7 +7752,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Roxid",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 342,
   "manufacturer": "Mankind",
   "description": "Roxythromycin prescribed for antibiotics health.",
   "uses": [
@@ -7982,13 +7772,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Antibiotics",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "antibiotics",
     "general care"
   ],
-  "barcode": "8901030300005"
+    barcode: "",
 },
   {
   "id": "406",
@@ -7997,7 +7787,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Cordarone",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 157,
   "manufacturer": "Lupin",
   "description": "Amiodarone prescribed for cardiovascular health.",
   "uses": [
@@ -8018,13 +7807,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "general care"
   ],
-  "barcode": "8901030300006"
+    barcode: "",
 },
   {
   "id": "407",
@@ -8033,7 +7822,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Concor",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 342,
   "manufacturer": "Torrent",
   "description": "Bisoprolol prescribed for cardiovascular health.",
   "uses": [
@@ -8054,13 +7842,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "general care"
   ],
-  "barcode": "8901030300007"
+    barcode: "",
 },
   {
   "id": "408",
@@ -8069,7 +7857,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Minipress",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 402,
   "manufacturer": "Intas",
   "description": "Prazosin prescribed for cardiovascular health.",
   "uses": [
@@ -8090,13 +7877,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "general care"
   ],
-  "barcode": "8901030300008"
+    barcode: "",
 },
   {
   "id": "409",
@@ -8105,7 +7892,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Aquazide",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 325,
   "manufacturer": "Cadila",
   "description": "Hydrochlorothiazide prescribed for cardiovascular health.",
   "uses": [
@@ -8126,13 +7912,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "general care"
   ],
-  "barcode": "8901030300009"
+    barcode: "",
 },
   {
   "id": "410",
@@ -8141,7 +7927,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Eptus",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 40,
   "manufacturer": "Sun Pharma",
   "description": "Eplerenone prescribed for cardiovascular health.",
   "uses": [
@@ -8162,13 +7947,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Cardiovascular",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "cardiovascular",
     "general care"
   ],
-  "barcode": "8901030300010"
+    barcode: "",
 },
   {
   "id": "411",
@@ -8177,7 +7962,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Eurepa",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 19,
   "manufacturer": "Sun Pharma",
   "description": "Repaglinide prescribed for diabetes health.",
   "uses": [
@@ -8198,13 +7982,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "general care"
   ],
-  "barcode": "8901030300011"
+    barcode: "",
 },
   {
   "id": "412",
@@ -8213,7 +7997,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Amaryl M",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 378,
   "manufacturer": "Zydus",
   "description": "Glimepiride+Metformin prescribed for diabetes health.",
   "uses": [
@@ -8234,13 +8017,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "general care"
   ],
-  "barcode": "8901030300012"
+    barcode: "",
 },
   {
   "id": "413",
@@ -8249,7 +8032,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Daonil",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 228,
   "manufacturer": "Intas",
   "description": "Glibenclamide prescribed for diabetes health.",
   "uses": [
@@ -8270,13 +8052,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "general care"
   ],
-  "barcode": "8901030300013"
+    barcode: "",
 },
   {
   "id": "414",
@@ -8285,7 +8067,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Victoza",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 116,
   "manufacturer": "Ipca",
   "description": "Liraglutide prescribed for diabetes health.",
   "uses": [
@@ -8306,13 +8087,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "general care"
   ],
-  "barcode": "8901030300014"
+    barcode: "",
 },
   {
   "id": "415",
@@ -8321,7 +8102,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Trulicity",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 401,
   "manufacturer": "Zydus",
   "description": "Dulaglutide prescribed for diabetes health.",
   "uses": [
@@ -8342,13 +8122,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Diabetes",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "diabetes",
     "general care"
   ],
-  "barcode": "8901030300015"
+    barcode: "",
 },
   {
   "id": "416",
@@ -8357,7 +8137,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Cintapro",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 130,
   "manufacturer": "Alkem",
   "description": "Cinitapride prescribed for gastrointestinal health.",
   "uses": [
@@ -8378,13 +8157,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "general care"
   ],
-  "barcode": "8901030300016"
+    barcode: "",
 },
   {
   "id": "417",
@@ -8393,7 +8172,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Moza",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 302,
   "manufacturer": "Ipca",
   "description": "Mosapride prescribed for gastrointestinal health.",
   "uses": [
@@ -8414,13 +8192,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "general care"
   ],
-  "barcode": "8901030300017"
+    barcode: "",
 },
   {
   "id": "418",
@@ -8429,7 +8207,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Ganaton",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 250,
   "manufacturer": "Ipca",
   "description": "Itopride prescribed for gastrointestinal health.",
   "uses": [
@@ -8450,13 +8227,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "general care"
   ],
-  "barcode": "8901030300018"
+    barcode: "",
 },
   {
   "id": "419",
@@ -8465,7 +8242,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Sibofix",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 125,
   "manufacturer": "Alkem",
   "description": "Rifaximin prescribed for gastrointestinal health.",
   "uses": [
@@ -8486,13 +8262,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "general care"
   ],
-  "barcode": "8901030300019"
+    barcode: "",
 },
   {
   "id": "420",
@@ -8501,7 +8277,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Bifilac",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 299,
   "manufacturer": "Zydus",
   "description": "Bifidobacterium prescribed for gastrointestinal health.",
   "uses": [
@@ -8522,13 +8297,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "general care"
   ],
-  "barcode": "8901030300020"
+    barcode: "",
 },
   {
   "id": "421",
@@ -8537,7 +8312,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Floric",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 159,
   "manufacturer": "Intas",
   "description": "Saccharomyces prescribed for gastrointestinal health.",
   "uses": [
@@ -8558,13 +8332,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "general care"
   ],
-  "barcode": "8901030300021"
+    barcode: "",
 },
   {
   "id": "422",
@@ -8573,7 +8347,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Milk of Magnesia",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 72,
   "manufacturer": "Cipla",
   "description": "Magnesium Hydroxide prescribed for gastrointestinal health.",
   "uses": [
@@ -8594,13 +8367,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Gastrointestinal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "gastrointestinal",
     "general care"
   ],
-  "barcode": "8901030300022"
+    barcode: "",
 },
   {
   "id": "423",
@@ -8609,7 +8382,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Foracort",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 396,
   "manufacturer": "Macleods",
   "description": "Formoterol prescribed for respiratory health.",
   "uses": [
@@ -8630,13 +8402,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "general care"
   ],
-  "barcode": "8901030300023"
+    barcode: "",
 },
   {
   "id": "424",
@@ -8645,7 +8417,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Flohale",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 119,
   "manufacturer": "Cadila",
   "description": "Fluticasone prescribed for respiratory health.",
   "uses": [
@@ -8666,13 +8437,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "general care"
   ],
-  "barcode": "8901030300024"
+    barcode: "",
 },
   {
   "id": "425",
@@ -8681,7 +8452,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "AB Phylline",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 196,
   "manufacturer": "Alkem",
   "description": "Acebrophylline prescribed for respiratory health.",
   "uses": [
@@ -8702,13 +8472,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "general care"
   ],
-  "barcode": "8901030300025"
+    barcode: "",
 },
   {
   "id": "426",
@@ -8717,7 +8487,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Bromhexine",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 73,
   "manufacturer": "Cipla",
   "description": "Bromhexine prescribed for respiratory health.",
   "uses": [
@@ -8738,13 +8507,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "general care"
   ],
-  "barcode": "8901030300026"
+    barcode: "",
 },
   {
   "id": "427",
@@ -8753,7 +8522,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Ambrodil",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 60,
   "manufacturer": "Cadila",
   "description": "Ambroxol prescribed for respiratory health.",
   "uses": [
@@ -8774,13 +8542,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "general care"
   ],
-  "barcode": "8901030300027"
+    barcode: "",
 },
   {
   "id": "428",
@@ -8789,7 +8557,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Ephedrine",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 142,
   "manufacturer": "Intas",
   "description": "Ephedrine prescribed for respiratory health.",
   "uses": [
@@ -8810,13 +8577,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Respiratory",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "respiratory",
     "general care"
   ],
-  "barcode": "8901030300028"
+    barcode: "",
 },
   {
   "id": "429",
@@ -8825,7 +8592,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Salicylix",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 269,
   "manufacturer": "Cipla",
   "description": "Salicylic Acid prescribed for dermatological health.",
   "uses": [
@@ -8846,13 +8612,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Dermatological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "dermatological",
     "general care"
   ],
-  "barcode": "8901030300029"
+    barcode: "",
 },
   {
   "id": "430",
@@ -8861,7 +8627,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Takfa",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 296,
   "manufacturer": "Glenmark",
   "description": "Tacrolimus prescribed for dermatological health.",
   "uses": [
@@ -8882,13 +8647,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Dermatological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "dermatological",
     "general care"
   ],
-  "barcode": "8901030300030"
+    barcode: "",
 },
   {
   "id": "431",
@@ -8897,7 +8662,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Fucidin",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 110,
   "manufacturer": "Cipla",
   "description": "Fusidic Acid prescribed for dermatological health.",
   "uses": [
@@ -8918,13 +8682,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Dermatological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "dermatological",
     "general care"
   ],
-  "barcode": "8901030300031"
+    barcode: "",
 },
   {
   "id": "432",
@@ -8933,7 +8697,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Lulican",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 223,
   "manufacturer": "Zydus",
   "description": "Luliconazole prescribed for dermatological health.",
   "uses": [
@@ -8954,13 +8717,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Dermatological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "dermatological",
     "general care"
   ],
-  "barcode": "8901030300032"
+    barcode: "",
 },
   {
   "id": "433",
@@ -8969,7 +8732,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Loceryl",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 424,
   "manufacturer": "Lupin",
   "description": "Amorolfine prescribed for dermatological health.",
   "uses": [
@@ -8990,13 +8752,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Dermatological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "dermatological",
     "general care"
   ],
-  "barcode": "8901030300033"
+    barcode: "",
 },
   {
   "id": "434",
@@ -9005,7 +8767,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Duzela",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 281,
   "manufacturer": "Macleods",
   "description": "Duloxetine prescribed for neurological/psychiatric health.",
   "uses": [
@@ -9026,13 +8787,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "general care"
   ],
-  "barcode": "8901030300034"
+    barcode: "",
 },
   {
   "id": "435",
@@ -9041,7 +8802,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "D-Veniz",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 289,
   "manufacturer": "Sun Pharma",
   "description": "Desvenlafaxine prescribed for neurological/psychiatric health.",
   "uses": [
@@ -9062,13 +8822,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "general care"
   ],
-  "barcode": "8901030300035"
+    barcode: "",
 },
   {
   "id": "436",
@@ -9077,7 +8837,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Oleanz",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 208,
   "manufacturer": "Lupin",
   "description": "Olanzapine prescribed for neurological/psychiatric health.",
   "uses": [
@@ -9098,13 +8857,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "general care"
   ],
-  "barcode": "8901030300036"
+    barcode: "",
 },
   {
   "id": "437",
@@ -9113,7 +8872,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Sizodon",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 120,
   "manufacturer": "Glenmark",
   "description": "Risperidone prescribed for neurological/psychiatric health.",
   "uses": [
@@ -9134,13 +8892,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "general care"
   ],
-  "barcode": "8901030300037"
+    barcode: "",
 },
   {
   "id": "438",
@@ -9149,7 +8907,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Qutan",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 145,
   "manufacturer": "Torrent",
   "description": "Quetiapine prescribed for neurological/psychiatric health.",
   "uses": [
@@ -9170,13 +8927,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "general care"
   ],
-  "barcode": "8901030300038"
+    barcode: "",
 },
   {
   "id": "439",
@@ -9185,7 +8942,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Frisium",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 345,
   "manufacturer": "Cadila",
   "description": "Clobazam prescribed for neurological/psychiatric health.",
   "uses": [
@@ -9206,13 +8962,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Neurological/Psychiatric",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "neurological/psychiatric",
     "general care"
   ],
-  "barcode": "8901030300039"
+    barcode: "",
 },
   {
   "id": "440",
@@ -9221,7 +8977,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Lornoxi",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 440,
   "manufacturer": "Zydus",
   "description": "Lornoxicam prescribed for pain/musculoskeletal health.",
   "uses": [
@@ -9242,13 +8997,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Pain/Musculoskeletal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "pain/musculoskeletal",
     "general care"
   ],
-  "barcode": "8901030300040"
+    barcode: "",
 },
   {
   "id": "441",
@@ -9257,7 +9012,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Celact",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 417,
   "manufacturer": "Cipla",
   "description": "Celecoxib prescribed for pain/musculoskeletal health.",
   "uses": [
@@ -9278,13 +9032,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Pain/Musculoskeletal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "pain/musculoskeletal",
     "general care"
   ],
-  "barcode": "8901030300041"
+    barcode: "",
 },
   {
   "id": "442",
@@ -9293,7 +9047,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Katrol",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 254,
   "manufacturer": "Micro Labs",
   "description": "Flupirtine prescribed for pain/musculoskeletal health.",
   "uses": [
@@ -9314,13 +9067,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Pain/Musculoskeletal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "pain/musculoskeletal",
     "general care"
   ],
-  "barcode": "8901030300042"
+    barcode: "",
 },
   {
   "id": "443",
@@ -9329,7 +9082,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Dycerin",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 105,
   "manufacturer": "Micro Labs",
   "description": "Diacerein prescribed for pain/musculoskeletal health.",
   "uses": [
@@ -9350,13 +9102,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Pain/Musculoskeletal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "pain/musculoskeletal",
     "general care"
   ],
-  "barcode": "8901030300043"
+    barcode: "",
 },
   {
   "id": "444",
@@ -9365,7 +9117,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Cartigen",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 34,
   "manufacturer": "Cadila",
   "description": "Glucosamine prescribed for pain/musculoskeletal health.",
   "uses": [
@@ -9386,13 +9137,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Pain/Musculoskeletal",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "pain/musculoskeletal",
     "general care"
   ],
-  "barcode": "8901030300044"
+    barcode: "",
 },
   {
   "id": "445",
@@ -9401,7 +9152,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Alamin",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 445,
   "manufacturer": "Glenmark",
   "description": "Alpha Lipoic Acid prescribed for vitamins/supplements health.",
   "uses": [
@@ -9422,13 +9172,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "general care"
   ],
-  "barcode": "8901030300045"
+    barcode: "",
 },
   {
   "id": "446",
@@ -9437,7 +9187,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Revital",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 107,
   "manufacturer": "Cadila",
   "description": "Ginseng prescribed for vitamins/supplements health.",
   "uses": [
@@ -9458,13 +9207,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "general care"
   ],
-  "barcode": "8901030300046"
+    barcode: "",
 },
   {
   "id": "447",
@@ -9473,7 +9222,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Protinex",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 268,
   "manufacturer": "Alkem",
   "description": "Protein Supplement prescribed for vitamins/supplements health.",
   "uses": [
@@ -9494,13 +9242,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "general care"
   ],
-  "barcode": "8901030300047"
+    barcode: "",
 },
   {
   "id": "448",
@@ -9509,7 +9257,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Darolac",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 36,
   "manufacturer": "Glenmark",
   "description": "Probiotics prescribed for vitamins/supplements health.",
   "uses": [
@@ -9530,13 +9277,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "general care"
   ],
-  "barcode": "8901030300048"
+    barcode: "",
 },
   {
   "id": "449",
@@ -9545,7 +9292,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Orofer",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 109,
   "manufacturer": "Zydus",
   "description": "Iron Sucrose prescribed for vitamins/supplements health.",
   "uses": [
@@ -9566,13 +9312,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "general care"
   ],
-  "barcode": "8901030300049"
+    barcode: "",
 },
   {
   "id": "450",
@@ -9581,7 +9327,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Ccm",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 101,
   "manufacturer": "Ipca",
   "description": "Calcium Citrate prescribed for vitamins/supplements health.",
   "uses": [
@@ -9602,13 +9347,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Vitamins/Supplements",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "vitamins/supplements",
     "general care"
   ],
-  "barcode": "8901030300050"
+    barcode: "",
 },
   {
   "id": "451",
@@ -9617,7 +9362,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Eno",
   "strength": "Standard",
   "form": "Powder/Syrup",
-  "price": 242,
   "manufacturer": "Glenmark",
   "description": "Eno prescribed for ayurvedic/otc health.",
   "uses": [
@@ -9638,13 +9382,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Ayurvedic/OTC",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ayurvedic/otc",
     "general care"
   ],
-  "barcode": "8901030300051"
+    barcode: "",
 },
   {
   "id": "452",
@@ -9653,7 +9397,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Pudin",
   "strength": "Standard",
   "form": "Powder/Syrup",
-  "price": 50,
   "manufacturer": "Glenmark",
   "description": "Pudin Hara prescribed for ayurvedic/otc health.",
   "uses": [
@@ -9674,13 +9417,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Ayurvedic/OTC",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ayurvedic/otc",
     "general care"
   ],
-  "barcode": "8901030300052"
+    barcode: "",
 },
   {
   "id": "453",
@@ -9689,7 +9432,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Kayam",
   "strength": "Standard",
   "form": "Powder/Syrup",
-  "price": 110,
   "manufacturer": "Cadila",
   "description": "Kayam Churna prescribed for ayurvedic/otc health.",
   "uses": [
@@ -9710,13 +9452,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Ayurvedic/OTC",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ayurvedic/otc",
     "general care"
   ],
-  "barcode": "8901030300053"
+    barcode: "",
 },
   {
   "id": "454",
@@ -9725,7 +9467,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Safola",
   "strength": "Standard",
   "form": "Powder/Syrup",
-  "price": 20,
   "manufacturer": "Cadila",
   "description": "Safola Immuniveda prescribed for ayurvedic/otc health.",
   "uses": [
@@ -9746,13 +9487,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Ayurvedic/OTC",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ayurvedic/otc",
     "general care"
   ],
-  "barcode": "8901030300054"
+    barcode: "",
 },
   {
   "id": "455",
@@ -9761,7 +9502,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Baidyanath",
   "strength": "Standard",
   "form": "Powder/Syrup",
-  "price": 343,
   "manufacturer": "Sun Pharma",
   "description": "Baidyanath Shankhpushpi prescribed for ayurvedic/otc health.",
   "uses": [
@@ -9782,13 +9522,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Ayurvedic/OTC",
-  "prescriptionRequired": false,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ayurvedic/otc",
     "general care"
   ],
-  "barcode": "8901030300055"
+    barcode: "",
 },
   {
   "id": "456",
@@ -9797,7 +9537,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Cabgolin",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 441,
   "manufacturer": "Dr. Reddy's",
   "description": "Cabergoline prescribed for hormonal/thyroid health.",
   "uses": [
@@ -9818,13 +9557,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Hormonal/Thyroid",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "hormonal/thyroid",
     "general care"
   ],
-  "barcode": "8901030300056"
+    barcode: "",
 },
   {
   "id": "457",
@@ -9833,7 +9572,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "CCQ",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 81,
   "manufacturer": "Cipla",
   "description": "Clomiphene prescribed for hormonal/thyroid health.",
   "uses": [
@@ -9854,13 +9592,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Hormonal/Thyroid",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "hormonal/thyroid",
     "general care"
   ],
-  "barcode": "8901030300057"
+    barcode: "",
 },
   {
   "id": "458",
@@ -9869,7 +9607,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Letroz",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 96,
   "manufacturer": "Cadila",
   "description": "Letrozole prescribed for hormonal/thyroid health.",
   "uses": [
@@ -9890,13 +9627,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Hormonal/Thyroid",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "hormonal/thyroid",
     "general care"
   ],
-  "barcode": "8901030300058"
+    barcode: "",
 },
   {
   "id": "459",
@@ -9905,7 +9642,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Mifegest",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 18,
   "manufacturer": "Alkem",
   "description": "Mifepristone prescribed for hormonal/thyroid health.",
   "uses": [
@@ -9926,13 +9662,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Hormonal/Thyroid",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "hormonal/thyroid",
     "general care"
   ],
-  "barcode": "8901030300059"
+    barcode: "",
 },
   {
   "id": "460",
@@ -9941,7 +9677,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Misoprost",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 260,
   "manufacturer": "Ipca",
   "description": "Misoprostol prescribed for hormonal/thyroid health.",
   "uses": [
@@ -9962,13 +9697,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Hormonal/Thyroid",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "hormonal/thyroid",
     "general care"
   ],
-  "barcode": "8901030300060"
+    barcode: "",
 },
   {
   "id": "461",
@@ -9977,7 +9712,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Urispas",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 308,
   "manufacturer": "Cipla",
   "description": "Flavoxate prescribed for urological health.",
   "uses": [
@@ -9998,13 +9732,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Urological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "urological",
     "general care"
   ],
-  "barcode": "8901030300061"
+    barcode: "",
 },
   {
   "id": "462",
@@ -10013,7 +9747,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Mirago",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 388,
   "manufacturer": "Zydus",
   "description": "Mirabegron prescribed for urological health.",
   "uses": [
@@ -10034,13 +9767,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Urological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "urological",
     "general care"
   ],
-  "barcode": "8901030300062"
+    barcode: "",
 },
   {
   "id": "463",
@@ -10049,7 +9782,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Soliten",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 334,
   "manufacturer": "Lupin",
   "description": "Solifenacin prescribed for urological health.",
   "uses": [
@@ -10070,13 +9802,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Urological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "urological",
     "general care"
   ],
-  "barcode": "8901030300063"
+    barcode: "",
 },
   {
   "id": "464",
@@ -10085,7 +9817,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Alfuzosin",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 225,
   "manufacturer": "Torrent",
   "description": "Alfuzosin prescribed for urological health.",
   "uses": [
@@ -10106,13 +9837,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Urological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "urological",
     "general care"
   ],
-  "barcode": "8901030300064"
+    barcode: "",
 },
   {
   "id": "465",
@@ -10121,7 +9852,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Silodal",
   "strength": "Standard",
   "form": "Tablet/Capsule",
-  "price": 50,
   "manufacturer": "Alkem",
   "description": "Silodosin prescribed for urological health.",
   "uses": [
@@ -10142,13 +9872,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Urological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "urological",
     "general care"
   ],
-  "barcode": "8901030300065"
+    barcode: "",
 },
   {
   "id": "466",
@@ -10157,7 +9887,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Lumigan",
   "strength": "Standard",
   "form": "Drops",
-  "price": 17,
   "manufacturer": "Micro Labs",
   "description": "Bimatoprost prescribed for ophthalmological health.",
   "uses": [
@@ -10178,13 +9907,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Ophthalmological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ophthalmological",
     "general care"
   ],
-  "barcode": "8901030300066"
+    barcode: "",
 },
   {
   "id": "467",
@@ -10193,7 +9922,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Travatan",
   "strength": "Standard",
   "form": "Drops",
-  "price": 34,
   "manufacturer": "Torrent",
   "description": "Travoprost prescribed for ophthalmological health.",
   "uses": [
@@ -10214,13 +9942,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Ophthalmological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ophthalmological",
     "general care"
   ],
-  "barcode": "8901030300067"
+    barcode: "",
 },
   {
   "id": "468",
@@ -10229,7 +9957,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Pataday",
   "strength": "Standard",
   "form": "Drops",
-  "price": 265,
   "manufacturer": "Mankind",
   "description": "Olopatadine prescribed for ophthalmological health.",
   "uses": [
@@ -10250,13 +9977,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Ophthalmological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ophthalmological",
     "general care"
   ],
-  "barcode": "8901030300068"
+    barcode: "",
 },
   {
   "id": "469",
@@ -10265,7 +9992,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Acular",
   "strength": "Standard",
   "form": "Drops",
-  "price": 139,
   "manufacturer": "Sun Pharma",
   "description": "Ketorolac Eye Drops prescribed for ophthalmological health.",
   "uses": [
@@ -10286,13 +10012,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Ophthalmological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ophthalmological",
     "general care"
   ],
-  "barcode": "8901030300069"
+    barcode: "",
 },
   {
   "id": "470",
@@ -10301,7 +10027,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "Nepavan",
   "strength": "Standard",
   "form": "Drops",
-  "price": 374,
   "manufacturer": "Intas",
   "description": "Nepafenac prescribed for ophthalmological health.",
   "uses": [
@@ -10322,13 +10047,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Ophthalmological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ophthalmological",
     "general care"
   ],
-  "barcode": "8901030300070"
+    barcode: "",
 },
   {
   "id": "471",
@@ -10337,7 +10062,6 @@ export const medicineDatabase: Medicine[] = [
   "brand": "FML",
   "strength": "Standard",
   "form": "Drops",
-  "price": 369,
   "manufacturer": "Zydus",
   "description": "Fluorometholone prescribed for ophthalmological health.",
   "uses": [
@@ -10358,13 +10082,13 @@ export const medicineDatabase: Medicine[] = [
     "Consult if pregnant"
   ],
   "category": "Ophthalmological",
-  "prescriptionRequired": true,
-  "availability": "In Stock",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
   "conditions": [
     "ophthalmological",
     "general care"
   ],
-  "barcode": "8901030300071"
+    barcode: "",
 }
 ]
 
@@ -10527,7 +10251,9 @@ export function searchMedicinesByCondition(condition: string): Medicine[] {
 }
 
 export function searchMedicineByBarcode(barcode: string): Medicine | null {
-  return medicineDatabase.find((medicine) => medicine.barcode === barcode) || null
+  const trimmed = barcode.trim()
+  if (!trimmed) return null
+  return medicineDatabase.find((medicine) => medicine.barcode === trimmed) || null
 }
 
 export function getMedicineById(id: string): Medicine | null {
@@ -10539,50 +10265,161 @@ export function getMedicinesByCategory(category: string): Medicine[] {
 }
 
 export function getAvailableMedicines(): Medicine[] {
-  return medicineDatabase.filter((medicine) => medicine.availability === "In Stock")
+  return medicineDatabase
 }
 
-export async function searchMedicinesAsync(query: string): Promise<Medicine[]> {
+export interface MedicineVerificationInfo {
+  isVerified: boolean
+  status: MedicineVerificationStatus
+  badgeLabel: string
+  sourceDescription: string
+  dosageNote: string
+  prescriptionNote: string
+  availabilityNote: string
+}
+
+export function getMedicineVerificationInfo(medicine: Medicine): MedicineVerificationInfo {
+  const isVerified = medicine.verificationStatus === "verified_openfda"
+  if (isVerified) {
+    return {
+      isVerified: true,
+      status: "verified_openfda",
+      badgeLabel: "Verified Source: OpenFDA Drug Label",
+      sourceDescription:
+        "Information retrieved from the U.S. FDA Drug Label API (open.fda.gov). Local Indian branding, pricing, and prescription rules may differ.",
+      dosageNote:
+        "Excerpt from official FDA label. Always follow your prescribing doctor or licensed pharmacist's instructions.",
+      prescriptionNote:
+        "Prescription/OTC classification in India is not verified here — confirm with a licensed pharmacist.",
+      availabilityNote: "Price and stock availability are not verified locally.",
+    }
+  }
+
+  return {
+    isVerified: false,
+    status: "unverified_local",
+    badgeLabel: "Unverified Local Reference",
+    sourceDescription:
+      "General catalog entry not yet verified against an official regulatory drug label. Confirm details with a doctor, pharmacist, or package insert.",
+    dosageNote:
+      "Dosage is not clinically verified here — never self-dose without guidance from a qualified doctor, pharmacist, or official package leaflet.",
+    prescriptionNote:
+      "Prescription/OTC status is not verified — confirm with a licensed pharmacist.",
+    availabilityNote: "Price and stock availability are not verified locally.",
+  }
+}
+
+function cleanLabelExcerpt(raw: string | undefined, maxLength: number): string | null {
+  if (!raw || typeof raw !== "string") return null
+  const normalized = raw.replace(/\s+/g, " ").trim()
+  if (!normalized) return null
+  return normalized.length > maxLength ? `${normalized.slice(0, maxLength).trim()}...` : normalized
+}
+
+/**
+ * Map a raw OpenFDA drug label entry to our Medicine shape without inventing
+ * missing strength, form, dosage, price, availability, or prescription status.
+ */
+export function mapFdaDrugLabelToMedicine(
+  label: FdaDrugLabel,
+  query: string,
+  idx: number,
+): Medicine {
+  const brand = label.openfda?.brand_name?.[0]?.trim() || ""
+  const generic = label.openfda?.generic_name?.[0]?.trim() || ""
+  const name = brand || generic || query.trim()
+
+  const indications = cleanLabelExcerpt(label.indications_and_usage?.[0], 260)
+  const dosageExcerpt = cleanLabelExcerpt(label.dosage_and_administration?.[0], 220)
+  const adverseExcerpt = cleanLabelExcerpt(label.adverse_reactions?.[0], 200)
+  const warningExcerpt = cleanLabelExcerpt(label.warnings?.[0], 240)
+  const boxedExcerpt = cleanLabelExcerpt(label.boxed_warning?.[0], 260)
+  const contraExcerpt = cleanLabelExcerpt(label.contraindications?.[0], 240)
+  const interactionExcerpt = cleanLabelExcerpt(label.drug_interactions?.[0], 240)
+  const allergyExcerpt = cleanLabelExcerpt(label.do_not_use?.[0], 200)
+  const pregnancyExcerpt = cleanLabelExcerpt(label.pregnancy_or_breast_feeding?.[0], 220)
+  const storageExcerpt = cleanLabelExcerpt(label.storage_and_handling?.[0], 180)
+  const rawActive = cleanLabelExcerpt(label.active_ingredient?.[0], 140)
+  const substanceJoined = label.openfda?.substance_name?.join(", ")
+
+  return {
+    id: `fda-${idx}-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    name,
+    genericName: generic || "Not listed in OpenFDA label",
+    activeIngredients: rawActive || substanceJoined || generic || "Not listed in OpenFDA label",
+    saltComposition: substanceJoined || generic || "Not listed in OpenFDA label",
+    brand: brand || "Not listed in OpenFDA label",
+    strength: rawActive || "Not listed in OpenFDA label",
+    form: label.openfda?.dosage_form?.[0]?.trim() || label.openfda?.route?.[0]?.trim() || "Not listed in OpenFDA label",
+    manufacturer: label.openfda?.manufacturer_name?.[0]?.trim() || "Not listed in OpenFDA label",
+    description: indications || "No indication summary listed in this OpenFDA label record.",
+    uses: indications ? ["See FDA label indications above"] : ["Not listed in OpenFDA label"],
+    sideEffects: adverseExcerpt ? [adverseExcerpt] : ["Not listed in OpenFDA label"],
+    warnings: warningExcerpt ? [warningExcerpt] : undefined,
+    boxedWarning: boxedExcerpt || undefined,
+    contraindications: contraExcerpt ? [contraExcerpt] : undefined,
+    drugInteractions: interactionExcerpt ? [interactionExcerpt] : undefined,
+    allergyWarnings: allergyExcerpt ? [allergyExcerpt] : undefined,
+    pregnancyCaution: pregnancyExcerpt || undefined,
+    storageInstructions: storageExcerpt || undefined,
+    rxcui: label.openfda?.rxcui?.[0]?.trim() || undefined,
+    dailymedSetId: label.openfda?.spl_set_id?.[0]?.trim() || undefined,
+    lastUpdatedAt: label.effective_time
+      ? `${label.effective_time.slice(0, 4)}-${label.effective_time.slice(4, 6)}-${label.effective_time.slice(6, 8)}`
+      : undefined,
+    dosage: dosageExcerpt || "Not listed in OpenFDA label — consult a doctor or pharmacist.",
+    precautions: warningExcerpt ? [warningExcerpt] : ["Not listed in OpenFDA label — consult a doctor or pharmacist."],
+    category: label.openfda?.pharm_class_epc?.[0]?.trim() || "Not listed in OpenFDA label",
+    prescriptionStatus: "Not verified",
+    availability: "Not verified",
+    conditions: query.trim() ? [query.trim().toLowerCase()] : [],
+    barcode: "",
+    verificationStatus: "verified_openfda",
+    sourceLabel: "OpenFDA Drug Label API",
+    sourceUrl: "https://open.fda.gov/apis/drug/label/",
+  }
+}
+
+export async function lookupOpenFdaMedicine(
+  query: string,
+  options?: { fetchImpl?: typeof fetch; timeoutMs?: number },
+): Promise<Medicine[]> {
+  const cleaned = query.trim()
+  if (!cleaned) return []
+
+  const fetchFn = options?.fetchImpl ?? fetch
+  const timeoutMs = options?.timeoutMs ?? 6000
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+
+  try {
+    const safeQuery = encodeURIComponent(cleaned.toLowerCase())
+    const res = await fetchFn(
+      `https://api.fda.gov/drug/label.json?search=openfda.brand_name:"${safeQuery}"+openfda.generic_name:"${safeQuery}"&limit=5`,
+      { signal: controller.signal },
+    )
+    if (!res.ok) return []
+    const data = await res.json()
+    if (!Array.isArray(data?.results) || data.results.length === 0) return []
+
+    return data.results.map((r: FdaDrugLabel, idx: number) =>
+      mapFdaDrugLabelToMedicine(r, cleaned, idx),
+    )
+  } catch (err) {
+    console.error("OpenFDA fetch error:", err instanceof Error ? err.message : "Request failed")
+    return []
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+export async function searchMedicinesAsync(
+  query: string,
+  options?: { fetchImpl?: typeof fetch; timeoutMs?: number },
+): Promise<Medicine[]> {
   const localResults = searchMedicines(query)
   if (localResults.length > 0) return localResults
 
   if (!query.trim()) return []
-
-  try {
-    const safeQuery = encodeURIComponent(query.toLowerCase())
-    const res = await fetch(`https://api.fda.gov/drug/label.json?search=openfda.brand_name:"${safeQuery}"+openfda.generic_name:"${safeQuery}"&limit=5`)
-    if (!res.ok) return []
-    const data = await res.json()
-    if (!data.results || data.results.length === 0) return []
-
-    return data.results.map((r: any, idx: number) => {
-      const brand = r.openfda?.brand_name?.[0] || "Unknown Brand"
-      const generic = r.openfda?.generic_name?.[0] || query
-      const name = brand !== "Unknown Brand" ? brand : generic
-      return {
-        id: `fda-${Date.now()}-${idx}`,
-        name: name,
-        genericName: generic,
-        brand: brand,
-        strength: r.active_ingredient?.[0] || "Various",
-        form: r.openfda?.route?.[0] || "Tablet/Capsule",
-        price: Math.floor(Math.random() * 200) + 50,
-        manufacturer: r.openfda?.manufacturer_name?.[0] || "Unknown Manufacturer",
-        description: (r.indications_and_usage?.[0] || "FDA approved medication.").substring(0, 200) + "...",
-        uses: ["See description"],
-        sideEffects: r.adverse_reactions ? ["See FDA label for full list"] : ["Not available"],
-        dosage: (r.dosage_and_administration?.[0] || "As prescribed by doctor.").substring(0, 100) + "...",
-        precautions: r.warnings ? ["Review FDA warnings before use"] : ["Consult doctor before use"],
-        category: r.openfda?.pharm_class_epc?.[0] || "General Medication",
-        prescriptionRequired: true,
-        availability: "In Stock",
-        conditions: [query.toLowerCase()],
-        barcode: `89010fda${Math.floor(Math.random() * 1000)}`
-      }
-    })
-  } catch (err) {
-    console.error("OpenFDA fetch error:", err)
-    return []
-  }
+  return lookupOpenFdaMedicine(query, options)
 }
-

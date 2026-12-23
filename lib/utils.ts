@@ -5,8 +5,8 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-// Get the base path for GitHub Pages deployment
-export const basePath = process.env.NODE_ENV === "production" ? "/AI-Doctor-Assistance-82" : ""
+// Configurable base path (defaults to root "/" for Vercel and local Next.js)
+export const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ""
 
 // Helper function for asset paths
 export function getAssetPath(path: string) {
@@ -28,7 +28,7 @@ export function formatDistance(distance: number): string {
 }
 
 export function getEmergencyNumber(): string {
-  return "102" // Indian ambulance number
+  return "112" // India's unified national emergency helpline
 }
 
 export function validatePincode(pincode: string): boolean {
@@ -105,7 +105,7 @@ export function getSymptomQuestions(symptom: string): string[] {
       "Any body aches or fatigue?",
     ],
     "chest pain": [
-      "⚠️ EMERGENCY: Call 102 immediately for chest pain!",
+      "⚠️ EMERGENCY: Call 112 (India's unified emergency helpline) immediately for chest pain. Regional numbers 108/102 may also apply depending on your state/district.",
       "Is the pain sharp or crushing?",
       "Does it radiate to your arm, jaw, or back?",
       "Are you having trouble breathing?",
@@ -150,16 +150,13 @@ export function getSymptomQuestions(symptom: string): string[] {
 }
 
 export function getMedicalDisclaimer(): string {
-  return "⚠️ MEDICAL DISCLAIMER: This information is for educational purposes only and does not replace professional medical advice. Always consult with a qualified healthcare professional for proper diagnosis and treatment. For medical emergencies, call 102 (Ambulance) or 108 (Emergency Services) immediately."
+  return "⚠️ MEDICAL DISCLAIMER: This information is for educational purposes only and does not replace professional medical advice. Always consult with a qualified healthcare professional for proper diagnosis and treatment. For medical emergencies in India, call 112 (unified emergency helpline); regional 108/102 availability varies by state or district."
 }
 
-export function getConditionProbability(symptoms: string[], condition: string): number {
-  // This is a simplified probability calculation
-  // In a real system, this would use machine learning models
-  const symptomCount = symptoms.length
-  const baseScore = Math.min(symptomCount * 15, 85)
-  const randomVariation = Math.random() * 20 - 10
-  return Math.max(10, Math.min(95, baseScore + randomVariation))
+export function getConditionRelevanceScore(symptoms: string[], _condition: string): number {
+  void _condition
+  const symptomCount = symptoms.filter((s) => s.trim().length > 0).length
+  return Math.min(symptomCount * 15, 85)
 }
 
 export function getSeverityLevel(symptoms: string[]): "Mild" | "Moderate" | "Severe" {

@@ -7,27 +7,27 @@ export function BackgroundAnimationSecondary() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (canvas === null) return;
+    const activeCanvas: HTMLCanvasElement = canvas;
 
     // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
     function syncSize() {
-      if (!canvas) return;
-      const w = canvas.clientWidth || 1280;
-      const h = canvas.clientHeight || 720;
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
+      const w = activeCanvas.clientWidth || 1280;
+      const h = activeCanvas.clientHeight || 720;
+      if (activeCanvas.width !== w || activeCanvas.height !== h) {
+        activeCanvas.width = w;
+        activeCanvas.height = h;
       }
     }
     
     let resizeObserver: ResizeObserver;
     if (typeof ResizeObserver !== "undefined") {
       resizeObserver = new ResizeObserver(syncSize);
-      resizeObserver.observe(canvas);
+      resizeObserver.observe(activeCanvas);
     }
     syncSize();
 
-    const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl") as WebGLRenderingContext;
+    const gl = activeCanvas.getContext("webgl") || activeCanvas.getContext("experimental-webgl") as WebGLRenderingContext;
     if (!gl) return;
 
     const vs = `attribute vec2 a_position;
@@ -142,15 +142,15 @@ void main() {
     const uRes = gl.getUniformLocation(prog, "u_resolution");
     const uMouse = gl.getUniformLocation(prog, "u_mouse");
 
-    let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+    const mouse = { x: activeCanvas.width / 2, y: activeCanvas.height / 2 };
     
     const handleMouseMove = (event: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
+      const rect = activeCanvas.getBoundingClientRect();
       if (rect.width && rect.height) {
         const nx = (event.clientX - rect.left) / rect.width;
         const ny = 1.0 - (event.clientY - rect.top) / rect.height;
-        mouse.x = nx * canvas.width;
-        mouse.y = ny * canvas.height;
+        mouse.x = nx * activeCanvas.width;
+        mouse.y = ny * activeCanvas.height;
       }
     };
     
@@ -160,9 +160,9 @@ void main() {
 
     function render(t: number) {
       if (typeof ResizeObserver === "undefined") syncSize();
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.viewport(0, 0, activeCanvas.width, activeCanvas.height);
       if (uTime) gl.uniform1f(uTime, t * 0.001);
-      if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+      if (uRes) gl.uniform2f(uRes, activeCanvas.width, activeCanvas.height);
       if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       animationFrameId = requestAnimationFrame(render);

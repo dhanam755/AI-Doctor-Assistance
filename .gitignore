@@ -18,6 +18,7 @@ yarn-error.log*
 
 # env files
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -31,3 +32,7 @@ backup-AI-Doctor-Assistance-remote/
 .venv/
 __pycache__/
 *.py[cod]
+
+# Private uploaded patient prescription files (never commit to Git)
+backend/private_uploads/
+backend/.cache/

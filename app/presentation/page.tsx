@@ -7,6 +7,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { Separator } from "@/components/ui/separator"
 import { Clipboard, Check } from "lucide-react"
+import { Navbar } from "@/components/navbar"
+import { PageHeader } from "@/components/page-header"
 
 function useCopyable(initial: string) {
   const [copied, setCopied] = useState(false)
@@ -214,13 +216,15 @@ export default function PresentationPage() {
   const { copied: copiedOnePager, copy: copyOnePager } = useCopyable(onePager)
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <header className="mb-8">
-        <h1 className="text-3xl font-semibold tracking-tight">Presentation & Interview Pack</h1>
-        <p className="text-muted-foreground mt-2">
-          Copy-ready content for your PPT, interview, and one-pager about the AI Doctor Assistance platform.
-        </p>
-      </header>
+    <div className="min-h-screen bg-[#f8fafc]">
+      <Navbar />
+      <main className="mx-auto max-w-5xl px-4 sm:px-6 py-8 space-y-6">
+        <PageHeader
+          fallbackHref="/"
+          breadcrumbLabel="Overview"
+          title="Platform Overview & Documentation Pack"
+          subtitle="Structured platform overview and summary reference for AI Doctor Assistance."
+        />
 
       <Tabs defaultValue="ppt">
         <TabsList className="grid w-full grid-cols-3">
@@ -294,5 +298,6 @@ export default function PresentationPage() {
         </p>
       </section>
     </main>
+    </div>
   )
 }

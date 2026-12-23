@@ -4,6 +4,10 @@ import { Inter, Source_Serif_4 } from "next/font/google"
 import Script from "next/script"
 import "./globals.css"
 import { BackgroundManager } from "@/components/background-manager"
+import { Footer } from "@/components/footer"
+import { LanguageProvider } from "@/components/language-provider"
+import { AuthProvider } from "@/components/auth-provider"
+import { LocationProvider } from "@/components/location-provider"
 
 const inter = Inter({
   subsets: ["latin"],
@@ -21,17 +25,14 @@ const sourceSerif = Source_Serif_4({
 })
 
 export const metadata: Metadata = {
-  title: "AI Doctor Assistance - Healthcare AI Platform",
+  title: "AI Doctor Assistance - Clinical Care & Healthcare Platform",
   description:
-    "AI-powered healthcare platform for symptom checking, medicine information, and doctor recommendations in India",
-  generator: "v0.dev",
+    "Bilingual healthcare assistance platform for structured symptom assessment, drug safety reference, Tamil Nadu hospital directory, and patient records.",
 }
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   themeColor: "#17191c",
 }
 
@@ -43,25 +44,41 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${sourceSerif.variable}`} suppressHydrationWarning>
       <head>
-        <Script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r121/three.min.js" strategy="beforeInteractive" />
-        <Script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.cells.min.js" strategy="beforeInteractive" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+        <Script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r121/three.min.js" strategy="afterInteractive" />
         <meta name="theme-color" content="#17191c" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <script dangerouslySetInnerHTML={{__html: `
-          window.onerror = function(message, source, lineno, colno, error) {
-            fetch('/api/log-error', { method: 'POST', body: JSON.stringify({ message, stack: error?.stack }) });
-          };
-          window.onunhandledrejection = function(event) {
-            fetch('/api/log-error', { method: 'POST', body: JSON.stringify({ message: event.reason?.message, stack: event.reason?.stack }) });
-          };
+          (function() {
+            function reportClientError(msg, stack) {
+              if (!msg || typeof msg !== 'string') return;
+              fetch('/api/log-error/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: String(msg).slice(0, 500), stack: stack ? String(stack).slice(0, 1500) : undefined, source: window.location.pathname })
+              }).catch(function() {});
+            }
+            window.onerror = function(message, _source, _lineno, _colno, error) {
+              reportClientError(typeof message === 'string' ? message : 'Client error', error && error.stack);
+            };
+            window.onunhandledrejection = function(event) {
+              var reason = event && event.reason;
+              reportClientError(reason && reason.message ? reason.message : 'Unhandled promise rejection', reason && reason.stack);
+            };
+          })();
         `}} />
       </head>
-      <body className={`${inter.className} antialiased min-h-screen bg-transparent relative`}>
-        <BackgroundManager />
-        {children}
+      <body className={`${inter.className} antialiased min-h-screen bg-[#fafafb] relative flex flex-col`}>
+        <LanguageProvider>
+          <AuthProvider>
+            <LocationProvider>
+              <BackgroundManager />
+              <div className="flex-1 flex flex-col">{children}</div>
+              <Footer />
+            </LocationProvider>
+          </AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   )

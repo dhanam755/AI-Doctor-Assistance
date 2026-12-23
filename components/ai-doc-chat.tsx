@@ -10,12 +10,35 @@ import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Send, Bot, User, Loader2, AlertTriangle, Heart, Stethoscope, MessageCircle, Mic, MicOff } from "lucide-react"
+import { EmergencyAlert } from "@/components/emergency-alert"
+import { useLanguage } from "@/components/language-provider"
+import { detectEmergency, type EmergencyResult } from "@/lib/emergency-detector"
 
 interface Message {
   id: string
   role: "user" | "assistant"
   content: string
   timestamp: Date
+}
+
+interface SpeechRecognitionResultEventLike {
+  results: SpeechRecognitionResultList
+}
+
+interface SpeechRecognitionLike {
+  continuous: boolean
+  interimResults: boolean
+  lang: string
+  onresult: ((event: SpeechRecognitionResultEventLike) => void) | null
+  onerror: (() => void) | null
+  onend: (() => void) | null
+  start: () => void
+  stop: () => void
+}
+
+interface SpeechRecognitionWindow extends Window {
+  SpeechRecognition?: new () => SpeechRecognitionLike
+  webkitSpeechRecognition?: new () => SpeechRecognitionLike
 }
 
 function parseInline(text: string) {
@@ -76,6 +99,7 @@ function getSuggestedQuestions(content: string) {
 }
 
 export function AIDocChat() {
+  const { t } = useLanguage()
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "welcome",
@@ -95,8 +119,10 @@ How can I help you feel better today? You can discuss:
   const [inputMessage, setInputMessage] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [isListening, setIsListening] = useState(false)
+  const [emergencyState, setEmergencyState] = useState<EmergencyResult | null>(null)
+  const [aiStatusLabel, setAiStatusLabel] = useState<string>("Ready")
   const messagesEndRef = useRef<HTMLDivElement>(null)
-  const recognitionRef = useRef<any>(null)
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -106,41 +132,67 @@ How can I help you feel better today? You can discuss:
     scrollToBottom()
   }, [messages])
 
-  // Initialize speech recognition
+  // Initialize speech recognition (standard SpeechRecognition + webkit fallback)
   useEffect(() => {
-    if (typeof window !== "undefined" && "webkitSpeechRecognition" in window) {
-      const SpeechRecognition = (window as any).webkitSpeechRecognition
-      recognitionRef.current = new SpeechRecognition()
-      recognitionRef.current.continuous = false
-      recognitionRef.current.interimResults = false
-      recognitionRef.current.lang = "en-US"
+    if (typeof window === "undefined") return
+    const speechWindow = window as SpeechRecognitionWindow
+    const SpeechRecognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition
+    if (!SpeechRecognition) return
 
-      recognitionRef.current.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript
+    const recognition = new SpeechRecognition()
+    recognition.continuous = false
+    recognition.interimResults = false
+    recognition.lang = "en-IN"
+
+    recognition.onresult = (event: SpeechRecognitionResultEventLike) => {
+      const transcript = event.results?.[0]?.[0]?.transcript?.trim() || ""
+      if (transcript) {
         setInputMessage(transcript)
-        setIsListening(false)
       }
+      setIsListening(false)
+    }
 
-      recognitionRef.current.onerror = () => {
-        setIsListening(false)
-      }
+    recognition.onerror = () => {
+      setIsListening(false)
+    }
 
-      recognitionRef.current.onend = () => {
-        setIsListening(false)
+    recognition.onend = () => {
+      setIsListening(false)
+    }
+
+    recognitionRef.current = recognition
+
+    return () => {
+      try {
+        recognition.stop()
+      } catch {
+        // ignore stop errors on unmount
       }
+      recognitionRef.current = null
     }
   }, [])
 
   const startListening = () => {
-    if (recognitionRef.current) {
+    if (!recognitionRef.current) {
+      setAiStatusLabel("Voice input not supported in this browser")
+      return
+    }
+    try {
       setIsListening(true)
       recognitionRef.current.start()
+    } catch {
+      setIsListening(false)
+      setAiStatusLabel("Microphone unavailable")
     }
   }
 
   const stopListening = () => {
     if (recognitionRef.current) {
-      recognitionRef.current.stop()
+      try {
+        recognitionRef.current.stop()
+      } catch {
+        // ignore if already stopped
+      }
       setIsListening(false)
     }
   }
@@ -156,12 +208,20 @@ How can I help you feel better today? You can discuss:
         timestamp: new Date(),
       }
 
+      const clientEmergency = detectEmergency(userMessage.content)
+      if (clientEmergency.level !== "none") {
+        setEmergencyState(clientEmergency)
+      }
+
       setMessages((prev) => [...prev, userMessage])
       setInputMessage("")
       setIsLoading(true)
 
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 20000)
+
       try {
-        const response = await fetch("/api/chat-doctor", {
+        const response = await fetch("/api/chat-doctor/", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -172,31 +232,49 @@ How can I help you feel better today? You can discuss:
               content: m.content,
             })),
           }),
+          signal: controller.signal,
         })
 
         if (!response.ok) {
           throw new Error("Failed to get response")
         }
 
-        const data = await response.json()
+        const data = await response.json().catch(() => null)
+        if (!data || typeof data.response !== "string" || !data.response.trim()) {
+          throw new Error("Empty response from chat endpoint")
+        }
+
+        if (typeof data.aiStatus === "string" && data.aiStatus.trim()) {
+          setAiStatusLabel(data.aiStatus)
+        }
+
+        if (data?.emergency && data.emergency.level !== "none") {
+          setEmergencyState(data.emergency)
+        }
 
         const assistantMessage: Message = {
           id: (Date.now() + 1).toString(),
           role: "assistant",
-          content: typeof data?.response === "string" ? data.response : "I had trouble generating a reply.",
+          content: data.response,
           timestamp: new Date(),
         }
 
         setMessages((prev) => [...prev, assistantMessage])
       } catch (error) {
         console.error("Error:", error)
+        setAiStatusLabel("Connection Fallback")
+        const isTimeout = error instanceof Error && error.name === "AbortError"
         const errorMessage: Message = {
           id: (Date.now() + 2).toString(),
           role: "assistant",
-          content: `I’m having trouble connecting right now.
+          content: `${
+            isTimeout
+              ? "The AI request timed out while waiting for a response."
+              : "I’m having trouble connecting right now."
+          }
 
-For immediate medical concerns:
-🚑 Emergency: Call 102 (Ambulance) or 108 (Emergency Services)
+For immediate medical emergencies in India:
+🚑 Call **112** (Unified National Emergency Helpline). Regional numbers **108** / **102** may also operate depending on your state or district.
 
 You can also try:
 - Using our symptom checker
@@ -206,6 +284,7 @@ You can also try:
         }
         setMessages((prev) => [...prev, errorMessage])
       } finally {
+        clearTimeout(timeoutId)
         setIsLoading(false)
       }
     }
@@ -232,26 +311,37 @@ You can also try:
   return (
     <div className="max-w-4xl mx-auto">
       {/* Emergency Alert */}
+      {emergencyState && emergencyState.level !== "none" && (
+        <EmergencyAlert emergency={emergencyState} onDismiss={() => setEmergencyState(null)} />
+      )}
       <Alert className="mb-6 border-[#ececec] bg-[#fafafb]">
         <AlertTriangle className="h-4 w-4 text-red-600" />
         <AlertDescription className="text-[#17191c]">
-          <strong>Medical Emergency?</strong> For life-threatening symptoms, call{" "}
+          <strong>Medical Emergency?</strong> For life-threatening symptoms in India, call{" "}
           <Button
             variant="link"
             className="p-0 h-auto text-red-800 font-bold underline"
-            onClick={() => window.open("tel:102", "_self")}
+            onClick={() => window.open("tel:112", "_self")}
           >
-            102 (Ambulance)
+            112 (Unified Emergency)
           </Button>{" "}
-          or{" "}
+          immediately. Regional{" "}
           <Button
             variant="link"
-            className="p-0 h-auto text-red-800 font-bold underline"
+            className="p-0 h-auto text-red-800 font-semibold underline"
             onClick={() => window.open("tel:108", "_self")}
           >
-            108 (Emergency)
+            108
           </Button>{" "}
-          immediately.
+          /{" "}
+          <Button
+            variant="link"
+            className="p-0 h-auto text-red-800 font-semibold underline"
+            onClick={() => window.open("tel:102", "_self")}
+          >
+            102
+          </Button>{" "}
+          services may also apply depending on your state/district.
         </AlertDescription>
       </Alert>
 
@@ -261,9 +351,9 @@ You can also try:
             <div className="p-2 bg-[#f2f2f3] rounded-full">
               <Stethoscope className="h-5 w-5 text-[#17191c]" />
             </div>
-            <span>AI Medical Assistant</span>
+            <span>{t.components.aiDocChat.title}</span>
             <Badge variant="secondary" className="bg-[#f2f2f3] text-[#17191c]">
-              Online
+              {aiStatusLabel}
             </Badge>
           </CardTitle>
         </CardHeader>
@@ -279,17 +369,17 @@ You can also try:
                     message.role === "user" ? "flex-row-reverse space-x-reverse" : ""
                   }`}
                 >
-                  <div className={`p-2 rounded-full ${message.role === "user" ? "bg-[#f2f2f3]" : "bg-[#fbe1d1]"}`}>
+                  <div className={`p-2 rounded-full ${message.role === "user" ? "bg-[#f1f5f9]" : "bg-[#f0f9ff]"}`}>
                     {message.role === "user" ? (
-                      <User className="h-4 w-4 text-[#17191c]" />
+                      <User className="h-4 w-4 text-[#0f172a]" />
                     ) : (
-                      <Bot className="h-4 w-4 text-[#5d2a1a]" />
+                      <Bot className="h-4 w-4 text-[#0369a1]" />
                     )}
                   </div>
                   <div className={`flex-1 max-w-[80%] ${message.role === "user" ? "text-right" : ""}`}>
                     <div
                       className={`p-3 rounded-2xl ${
-                        message.role === "user" ? "bg-[#17191c] text-white ml-auto" : "bg-[#f2f2f3] text-[#17191c]"
+                        message.role === "user" ? "bg-[#0369a1] text-white ml-auto" : "bg-[#f8fafc] border border-[#e2e8f0] text-[#0f172a]"
                       }`}
                     >
                       <div className="text-sm space-y-1">
@@ -320,14 +410,14 @@ You can also try:
 
               {isLoading && (
                 <div className="flex items-start space-x-3">
-                  <div className="p-2 rounded-full bg-[#fbe1d1]">
-                    <Bot className="h-4 w-4 text-[#5d2a1a]" />
+                  <div className="p-2 rounded-full bg-[#f0f9ff]">
+                    <Bot className="h-4 w-4 text-[#0369a1]" />
                   </div>
                   <div className="flex-1">
-                    <div className="p-3 rounded-2xl bg-[#f2f2f3] inline-block">
+                    <div className="p-3 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] inline-block">
                       <div className="flex items-center space-x-2">
-                        <Loader2 className="h-4 w-4 animate-spin text-[#17191c]" />
-                        <span className="text-sm text-[#17191c] font-medium animate-pulse">Dr. AI is analyzing your symptoms...</span>
+                        <Loader2 className="h-4 w-4 animate-spin text-[#0369a1]" />
+                        <span className="text-sm text-[#0f172a] font-medium">Reviewing your symptoms...</span>
                       </div>
                     </div>
                   </div>

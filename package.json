@@ -5,12 +5,12 @@
   "scripts": {
     "build": "next build",
     "dev": "next dev",
-    "lint": "next lint",
+    "lint": "eslint .",
     "start": "next start"
   },
   "dependencies": {
     "@ai-sdk/google": "2.0.31",
-    "@ai-sdk/openai": "^0.0.66",
+    "@ai-sdk/openai": "^2.0.31",
     "@hookform/resolvers": "^3.9.1",
     "@radix-ui/react-accordion": "^1.2.1",
     "@radix-ui/react-alert-dialog": "^1.1.2",
@@ -69,13 +69,14 @@
     "tailwind-merge": "^2.5.4",
     "tailwindcss": "^3.4.19",
     "tailwindcss-animate": "^1.0.7",
-    "tesseract.js": "^7.0.0",
     "vaul": "^1.1.1",
     "zod": "^3.24.1"
   },
   "devDependencies": {
     "@types/imagesloaded": "^4.1.7",
     "@types/react": "19.2.13",
+    "eslint": "^9.39.1",
+    "eslint-config-next": "^15.5.22",
     "typescript": "5.9.3"
   }
 }

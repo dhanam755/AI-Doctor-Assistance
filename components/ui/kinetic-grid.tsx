@@ -2,7 +2,6 @@
 import React, { useEffect, useRef } from "react"
 import { cn } from "@/lib/utils"
 
-const CELL_SIZE = 55
 const INFLUENCE_RADIUS = 260
 const DOT_SPACING = 28
 

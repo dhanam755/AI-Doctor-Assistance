@@ -1,6 +1,3 @@
-import os from 'os';
-import path from 'path';
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   distDir: process.env.VERCEL ? undefined : 'node_modules/.cache/next',
@@ -10,13 +7,17 @@ const nextConfig = {
     loader: 'custom',
     loaderFile: './lib/image-loader.js',
   },
-  eslint: {
-    // TODO: Fix lint errors and remove this
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    // TODO: Fix type errors and remove this
-    ignoreBuildErrors: true,
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+    ]
   },
 }
 

@@ -1,214 +1,130 @@
-# 🩺 AI Doctor Assistance Platform
-visit: https://ai-doctor-assistance-s2ac.vercel.app/
+# AI Doctor Assistance
 
-A comprehensive healthcare platform built with Next.js, featuring AI-powered symptom analysis, live medicine scanning, and location-based doctor recommendations optimized for the Indian healthcare system.
+An educational healthcare assistance web application combining deterministic emergency safety screening, structured symptom analysis, Google Gemini AI integration, verified OpenFDA medicine lookups, browser-based Tesseract.js prescription OCR, and a FastAPI + MySQL backend service.
 
-## ✨ Key Features
-
-### 🤖 **AI-Powered Health Analysis**
-- **Smart Symptom Checker**: Contextual questioning system that asks follow-up questions based on symptoms
-- **Emergency Detection**: Automatic alerts for critical symptoms with immediate emergency contact information
-- **Condition Probability**: AI-driven analysis providing probability scores for potential conditions
-- **Specialist Recommendations**: Suggests appropriate medical specialties based on symptoms
-
-### 📱 **Advanced Medicine Scanner**
-- **Live Camera OCR**: Real-time medicine recognition using device camera
-- **Comprehensive Database**: 1000+ verified medicines with detailed information
-- **Indian Medicine Focus**: Extensive database of Indian pharmaceutical products
-- **Multi-format Support**: Recognizes medicine strips, bottles, and prescription images
-
-### 🏥 **Location-Based Doctor Finder**
-- **Pincode-Specific Search**: Find doctors near your exact location
-- **Verified Practitioners**: Database of verified healthcare professionals
-- **Specialty Filtering**: Search by medical specialty and expertise
-- **Real Distance Calculation**: Accurate distance measurements from your location
-
-### 🎤 **Voice & Accessibility**
-- **Voice Input**: Speak your symptoms naturally
-- **Multi-language Support**: Hindi, English, and regional languages
-- **Mobile-First Design**: Optimized for Indian smartphone users
-- **Offline Capability**: Core features work without internet
-
-## 🛠️ Technology Stack
-
-- **Frontend**: Next.js 15, React 19, TypeScript
-- **Styling**: Tailwind CSS, shadcn/ui components
-- **AI Integration**: OpenAI GPT-4, Custom medical models
-- **Camera/OCR**: WebRTC, Custom OCR engine
-- **Voice**: Web Speech API with medical terminology
-- **Database**: Comprehensive medical database with 1000+ medicines
-- **Deployment**: GitHub Pages with automated CI/CD
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 18+ 
-- npm or yarn
-- Modern web browser with camera access
-
-### Installation
-
-1. **Clone the repository**
-   \`\`\`bash
-   git clone https://github.com/ashishacharjee/AI-Doctor-Assistance.git
-   cd AI-Doctor-Assistance
-   \`\`\`
-
-2. **Install dependencies**
-   \`\`\`bash
-   npm install
-   \`\`\`
-
-3. **Set up environment variables**
-   \`\`\`bash
-   cp .env.example .env.local
-   # Add your OpenAI API key and other configurations
-   \`\`\`
-
-4. **Run the development server**
-   \`\`\`bash
-   npm run dev
-   \`\`\`
-
-5. **Open your browser**
-   Navigate to `http://localhost:3000`
-
-## 📊 Database Features
-
-### Medicine Database (1000+ Entries)
-- **Generic & Brand Names**: Complete mapping of Indian medicines
-- **Dosage Information**: Precise dosing guidelines
-- **Side Effects**: Comprehensive adverse reaction data
-- **Drug Interactions**: Critical interaction warnings
-- **Pricing**: Real-time Indian market prices in INR
-- **Availability**: OTC vs Prescription classification
-
-### Doctor Database
-- **Verified Practitioners**: MCI-registered doctors only
-- **Specialty Mapping**: 50+ medical specialties
-- **Location Data**: Precise clinic/hospital locations
-- **Contact Information**: Verified phone numbers and addresses
-- **Languages**: Regional language support
-
-## 🔒 Safety & Compliance
-
-### Medical Disclaimers
-- Prominent safety warnings on all medical content
-- Clear indication that platform doesn't replace professional medical advice
-- Emergency contact information (102/108) prominently displayed
-
-### Data Verification
-- All medical data sourced from official databases
-- Regular updates from verified medical sources
-- Compliance with Indian medical regulations
-
-### Privacy & Security
-- No personal health data stored
-- HIPAA-compliant data handling
-- Secure API communications
-
-## 🌍 Indian Healthcare Focus
-
-### Localization
-- **Currency**: All prices in Indian Rupees (₹)
-- **Emergency Numbers**: 102 (Ambulance), 108 (Emergency)
-- **Languages**: Hindi, English, Bengali, Tamil, Telugu
-- **Regional Medicine Names**: Local brand recognition
-
-### Healthcare System Integration
-- **Government Hospital Data**: Integration with public healthcare
-- **Insurance Compatibility**: Support for Indian health insurance
-- **Ayurvedic Medicine**: Traditional medicine information
-- **Telemedicine**: Remote consultation features
-
-## 📱 Mobile Optimization
-
-### Performance
-- **Fast Loading**: Optimized for 3G/4G networks
-- **Offline Support**: Core features work without internet
-- **Low Data Usage**: Compressed images and efficient caching
-- **Battery Optimization**: Efficient camera and voice processing
-
-### User Experience
-- **Touch-Friendly**: Large buttons and easy navigation
-- **Voice Commands**: Hands-free operation
-- **Dark Mode**: Eye-friendly interface
-- **Accessibility**: Screen reader support
-
-## 🤝 Contributing
-
-We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details.
-
-### Development Setup
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 👨‍💻 Developer
-
-**Ashish Chandra Acharjee**
-- 🔗 LinkedIn: [linkedin.com/in/ashish-chandra-acharjee](https://www.linkedin.com/in/ashish-chandra-acharjee)
-- 📧 Email: ashishchandraacharjee@gmail.com
-- 🌐 Portfolio: https://portfolio-updated-rho-three.vercel.app/
-
-## 🙏 Acknowledgments
-
-- Indian Medical Association for medical guidelines
-- OpenAI for AI capabilities
-- shadcn/ui for beautiful components
-- Vercel for deployment platform
-- All healthcare professionals who provided guidance
-
-## ⚠️ Important Notice
-
-This platform is designed to assist with health information but **NEVER replaces professional medical advice**. Always consult qualified healthcare professionals for medical concerns and emergencies.
+> **Important Medical Disclaimer:** AI Doctor Assistance is an educational final-year academic project. It does **not** provide a confirmed medical diagnosis, prescribe medications or dosages, or replace a qualified healthcare professional. For medical emergencies in India, call **112** (India's unified emergency helpline; regional **108** / **102** availability varies by state and district).
 
 ---
 
-## 🚨 Emergency Contacts
+## 1. Project Overview
+AI Doctor Assistance helps users organize symptom details, screen for critical red-flag emergency symptoms before AI processing, ask follow-up educational health questions, look up medicine details with explicit verified vs. unverified source labelling, and extract multi-line text from prescription or medicine images using client-side OCR.
 
-- **Ambulance**: 102
-- **Emergency Services**: 108
-- **Police**: 100
-- **Fire**: 101
+## 2. Problem Statement
+General-purpose web searches and unguarded chatbots often present unverified medical claims, fail to separate user-reported facts from generated interpretations, ignore negated symptoms (e.g., *"no chest pain"*), or fail to escalate life-threatening emergency symptoms immediately.
 
-## 📈 Future Roadmap
+## 3. Project Objectives
+- Screen symptom inputs deterministically for critical emergencies before any LLM call, preserving negation awareness and mixed-clause detection.
+- Collect optional structured symptom details (duration, self-reported severity, trend, associated symptoms, context) and separate reported facts from educational interpretations.
+- Integrate Google Gemini safely with structured error classification (`400`, `401`/`403`, `429`, `500`, `503`, timeouts, network errors, invalid JSON) and deterministic offline fallback.
+- Distinguish verified OpenFDA drug label records from unverified local medicine catalog entries without fabricating prices, stock, dosages, or prescription status.
+- Extract multi-line prescription text in the browser via Tesseract.js with editable text and manual-review flags for low confidence or unclear dosages.
+- Maintain a standalone FastAPI + SQLAlchemy + MySQL backend aligned with the existing `ai_doctor_db` schema.
 
-### Phase 1 (Current)
-- ✅ Comprehensive medicine database
-- ✅ Live camera scanning
-- ✅ AI symptom analysis
-- ✅ Location-based doctor search
+## 4. Existing Technology Stack
+- **Frontend:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui, Framer Motion, Lucide Icons
+- **Next.js API Routes:** TypeScript route handlers with sliding-window rate limiting, body-size guards, and log redaction
+- **AI SDK:** Vercel AI SDK (`ai`) + `@ai-sdk/google` (Gemini-first, default `gemini-3.5-flash-lite`) + optional `@ai-sdk/openai` fallback
+- **OCR, Camera & Voice:** Tesseract.js 7, Web `MediaDevices.getUserMedia`, native `BarcodeDetector` (when supported), Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`)
+- **Backend & Database:** FastAPI, SQLAlchemy 2.0, PyMySQL, MySQL 8.0 (`ai_doctor_db`), plus Python scripts bridged by Next.js API routes and legacy Flask (`app.py`, reference only)
+- **Deployment Target:** Vercel (Next.js frontend & API routes)
 
-### Phase 2 (Upcoming)
-- 🔄 Telemedicine integration
-- 🔄 Health record management
-- 🔄 Prescription tracking
-- 🔄 Insurance claim assistance
+## 5. System Architecture
+See [docs/PROJECT_ARCHITECTURE.md](docs/PROJECT_ARCHITECTURE.md) for full architecture diagrams and component boundaries.
 
-### Phase 3 (Future)
-- 📋 Appointment booking system
-- 🏥 Hospital integration
-- 💊 Pharmacy partnerships
-- 📊 Health analytics dashboard
+- **Next.js App Router (`app/`):** Serves pages (`/`, `/symptoms`, `/medicines`, `/doctors`, `/privacy`, `/booking-coming-soon`, `/presentation`) and active API routes (`/api/analyze-symptoms/`, `/api/chat-doctor/`, `/api/health-risk-assessment/`, `/api/python-medical-analysis/`, `/api/log-error/`).
+- **Standalone FastAPI Service (`backend/`):** Connects to MySQL 8.0 (`ai_doctor_db`) via SQLAlchemy + PyMySQL for `/health`, `/health/database`, `/auth/token`, and `/auth/me`.
+- **Client-Side Capabilities:** Tesseract.js OCR, camera scanning, and Web Speech API run entirely in the browser.
 
-## 🐛 Bug Reports & Feature Requests
+## 6. Existing Features
+- **Emergency Safety Screening:** Negation-aware critical and warning symptom detection with India `112` guidance (`lib/emergency-detector.ts`).
+- **Structured Symptom Analysis:** Optional duration (`hours`/`days`/`weeks`), severity (`mild`/`moderate`/`severe`), trend (`improving`/`worsening`/`unchanged`), associated symptoms, and context (`lib/symptom-analysis.ts`, `app/symptoms/page.tsx`).
+- **AI Doctor Chat:** Gemini-powered conversational assistant with critical emergency bypass and safe offline fallback (`app/api/chat-doctor/route.ts`, `components/ai-doc-chat.tsx`).
+- **Medicine Intelligence:** Local reference catalog + live OpenFDA Drug Label lookup with explicit verified vs. unverified badges (`lib/medicine-database.ts`, `app/medicines/page.tsx`).
+- **Prescription OCR:** Multi-line Tesseract.js extraction, editable textarea, and manual-review flags for low confidence, fuzzy matches, and ambiguous dosages (`lib/prescription-ocr.ts`).
+- **Camera & Voice:** Live camera OCR/barcode/QR (using native `BarcodeDetector` when supported) and Web Speech API voice dictation with graceful unsupported-device handling.
+- **Educational Wellness Estimate:** Deterministic health risk calculator clearly labelled as an educational wellness estimate (`components/health-risk-calculator.tsx`).
+- **Privacy & Data Handling Policy:** Transparent documentation at `/privacy` (`app/privacy/page.tsx`).
 
-Found a bug or have a feature request? Please create an issue on our [GitHub Issues](https://github.com/ashishacharjee/AI-Doctor-Assistance/issues) page.
+## 7. Frontend Setup
+```bash
+npm install
+npm run dev
+```
+Open `http://localhost:3000`.
 
-## 📞 Support
+## 8. Backend Setup (FastAPI)
+```bash
+pip install -r backend/requirements.txt
+uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
 
-For technical support or medical emergencies:
-- **Technical Issues**: Create a GitHub issue
-- **Medical Emergencies**: Call 102 or 108 immediately
-- **General Inquiries**: Contact through LinkedIn
+## 9. MySQL Database Setup
+See [docs/DATABASE_DOCUMENTATION.md](docs/DATABASE_DOCUMENTATION.md) for full schema and least-privilege user setup (`ai_doctor_app` on `ai_doctor_db`).
 
----
+## 10. Environment Variable Configuration
+Copy `.env.example` to `.env` and fill in your local values (never commit `.env`):
+- `GOOGLE_GENERATIVE_AI_API_KEY` (or `GEMINI_API_KEY`)
+- `GEMINI_MODEL` (optional; defaults to `gemini-3.5-flash-lite`)
+- `OPENAI_API_KEY`, `OPENAI_MODEL`, `AI_PROVIDER_PREFERENCE` (optional fallback)
+- `DATABASE_URL`, `AUTH_SECRET`, `AUTH_ALGORITHM`, `AUTH_TOKEN_MINUTES`, `FRONTEND_ORIGIN`
 
-**Built with ❤️ for the Indian healthcare community**
+## 11. Gemini API Configuration
+1. Generate an API key at [Google AI Studio](https://aistudio.google.com/api-keys).
+2. Add `GOOGLE_GENERATIVE_AI_API_KEY=<your-key>` to local `.env` and to Vercel Project Settings → Environment Variables.
+3. Gemini is prioritized automatically (`gemini-3.5-flash-lite`) with 15s timeouts, structured error codes, and safe offline fallback.
+
+## 12. OCR Setup
+Tesseract.js (`tesseract.js`) runs directly in the browser with no external OCR API key required. Images are validated (raster formats, max 10 MB) and preprocessed on an HTML canvas before recognition.
+
+## 13. API Documentation
+See [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) for all Next.js and FastAPI endpoints, payloads, status codes, and rate limits.
+
+## 14. Testing Instructions
+```bash
+# All Node.js unit & integration tests
+node --test tests/*.test.mjs
+
+# FastAPI backend pytest suite
+python -m pytest backend/tests -v --tb=short
+
+# TypeScript & ESLint
+npx tsc --noEmit
+npm run lint
+
+# Production build
+npm run build
+```
+See [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md) for detailed verified test results.
+
+## 15. Deployment Instructions
+See [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) for Vercel deployment steps, environment variables, and post-deploy verification.
+
+## 16. Medical Safety Limitations
+- Rule-based emergency detection is not a clinically validated diagnostic or triage system.
+- Symptom analysis and AI chat provide educational considerations only and never diagnose conditions or recommend medicine dosages.
+- Health risk calculations are deterministic educational wellness estimates, not clinically validated medical risk scores.
+
+## 17. Privacy Considerations
+- No login or user registration is required for the web application.
+- Next.js symptom and chat API routes are stateless and do not persist user inputs to a database.
+- Prescription OCR runs locally in the browser. See `/privacy` for full details.
+
+## 18. Known Limitations
+- In-memory rate limiting is per server instance in serverless environments.
+- `BarcodeDetector` is supported primarily in Chromium-based browsers; other browsers fall back to Text OCR mode.
+- Live camera, barcode/QR, and microphone dictation require manual verification on physical devices over HTTPS or `localhost`.
+- Local medicine catalog entries remain explicitly marked unverified unless verified via OpenFDA.
+
+## 19. Future Enhancements
+- Distributed rate limiting (e.g., Redis/Upstash) for multi-instance deployments.
+- Integration with verified Indian regulatory drug databases (e.g., CDSCO/Jan Aushadhi datasets) when officially available.
+- Optional user-consented prescription storage connecting the Next.js frontend to the FastAPI + MySQL backend.
+
+## 20. Additional Documentation
+- [Project Architecture](docs/PROJECT_ARCHITECTURE.md)
+- [API Documentation](docs/API_DOCUMENTATION.md)
+- [Database Documentation](docs/DATABASE_DOCUMENTATION.md)
+- [Testing Report](docs/TESTING_REPORT.md)
+- [Deployment Guide](docs/DEPLOYMENT_GUIDE.md)
+- [User Guide](docs/USER_GUIDE.md)
+- [Final Presentation Outline](docs/FINAL_PRESENTATION_OUTLINE.md)

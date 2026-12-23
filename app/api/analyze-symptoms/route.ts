@@ -1,6 +1,33 @@
-import { generateText } from "ai"
-import { openai } from "@ai-sdk/openai"
+import { generateText, type LanguageModel } from "ai"
+import { createOpenAI } from "@ai-sdk/openai"
+import { createGoogleGenerativeAI } from "@ai-sdk/google"
 import { type NextRequest, NextResponse } from "next/server"
+import {
+  detectEmergency,
+  extractPositiveSymptomText,
+  EMERGENCY_NUMBERS_GUIDANCE,
+  EMERGENCY_SAFETY_DISCLAIMER,
+  type EmergencyResult,
+} from "@/lib/emergency-detector"
+import {
+  DEFAULT_GEMINI_MODEL,
+  formatAiFailureStatus,
+  generateWithTimeoutAndFallback,
+  parseAiJsonResponse,
+  resolveAiProviderConfigs,
+  sanitizeAiError,
+  type AiProviderConfig,
+} from "@/lib/ai-provider"
+import {
+  buildStructuredSymptomAssessment,
+  validateStructuredSymptomPayload,
+  type StructuredSymptomAssessment,
+} from "@/lib/symptom-analysis"
+import {
+  checkRateLimit,
+  getClientIdentifier,
+  readJsonBodyWithLimit,
+} from "@/lib/api-security"
 
 // Enhanced symptom-to-condition mapping
 const symptomDatabase = {
@@ -257,42 +284,55 @@ const symptomDatabase = {
 
 type LocalCondition = {
   name: string
-  probability: number
+  relevance: string
+  matchedSymptoms?: string[]
   description: string
   symptoms: string[]
   severity: "Mild" | "Moderate" | "Severe"
   recommendations: string[]
   whenToSeekCare: string
-  medicines: string[] // Added medicines
+  medicines: string[]
+}
+
+type MatchedCondition = {
+  name: string
+  matchScore: number
+  symptoms: string[]
+  severity: string
+  matchedSymptoms: string[]
+}
+
+function relevanceFromScore(score: number): string {
+  if (score >= 2) return "Strong symptom overlap"
+  if (score === 1) return "Possible association"
+  return "General consideration"
 }
 
 function analyzeSymptoms(symptomsInput: string | string[]) {
-  const text = Array.isArray(symptomsInput)
+  const rawText = Array.isArray(symptomsInput)
     ? symptomsInput.join(", ")
     : typeof symptomsInput === "string"
       ? symptomsInput
       : ""
+  const text = extractPositiveSymptomText(rawText)
   const symptoms = text
     .toLowerCase()
     .split(/[,\n]/)
     .map((s) => s.trim())
     .filter(Boolean)
 
-  const foundConditions = new Map<string, any>()
+  const foundConditions = new Map<string, MatchedCondition>()
 
-  // Fuzzy match keywords against symptom text
-  const matchSymptom = (text: string, keyword: string) => {
-    const t = text.toLowerCase().trim();
-    const k = keyword.toLowerCase().trim();
-    // Exact match
-    if (t === k) return true;
-    // Text contains keyword as a complete phrase
-    if (t.includes(k)) return true;
-    // Do NOT match if keyword contains text (removes false positives like 'pain' matching 'painful urination')
-    return false;
+  // Match keywords against positive symptom text
+  const matchSymptom = (symptomText: string, keyword: string) => {
+    const t = symptomText.toLowerCase().trim()
+    const k = keyword.toLowerCase().trim()
+    if (t === k) return true
+    if (t.includes(k)) return true
+    return false
   }
 
-  // Analyze each symptom
+  // Analyze each non-negated symptom
   symptoms.forEach((symptom) => {
     Object.keys(symptomDatabase).forEach((key) => {
       if (matchSymptom(symptom, key)) {
@@ -301,7 +341,7 @@ function analyzeSymptoms(symptomsInput: string | string[]) {
           if (!foundConditions.has(condition)) {
             foundConditions.set(condition, {
               name: condition,
-              probability: 0,
+              matchScore: 0,
               symptoms: [],
               severity: data.severity[index],
               matchedSymptoms: [],
@@ -309,25 +349,30 @@ function analyzeSymptoms(symptomsInput: string | string[]) {
           }
 
           const existing = foundConditions.get(condition)
-          existing.probability += 25 // Increase probability for each matching symptom
-          existing.matchedSymptoms.push(symptom)
+          if (!existing) return
+          existing.matchScore += 1
+          if (!existing.matchedSymptoms.includes(symptom)) {
+            existing.matchedSymptoms.push(symptom)
+          }
         })
       }
     })
   })
 
-  // Convert to array and sort by probability
+  // Convert to array and sort by number of matched symptoms
   const conditions = Array.from(foundConditions.values())
-    .sort((a, b) => b.probability - a.probability)
-    .slice(0, 3) // Top 3 conditions
+    .sort((a, b) => b.matchScore - a.matchScore)
+    .slice(0, 3)
     .map((condition) => ({
-      ...condition,
-      probability: Math.min(condition.probability, 85), // Cap at 85%
+      name: condition.name,
+      relevance: relevanceFromScore(condition.matchScore),
+      matchedSymptoms: condition.matchedSymptoms,
       description: getConditionDescription(condition.name),
       symptoms: getConditionSymptoms(condition.name),
+      severity: condition.severity as LocalCondition["severity"],
       recommendations: getConditionRecommendations(condition.name, condition.severity),
       whenToSeekCare: getWhenToSeekCare(condition.severity),
-      medicines: getConditionMedicines(condition.name), // Added medicines
+      medicines: getConditionMedicines(condition.name),
     }))
 
   return conditions.length > 0 ? (conditions as LocalCondition[]) : getDefaultCondition(symptoms)
@@ -356,7 +401,7 @@ function getConditionMedicines(condition: string): string[] {
     "Hypertension": ["Amlodipine", "Enalapril", "Losartan", "Atenolol"],
     "Anemia": ["Iron Supplements", "Vitamin B Complex", "Folic Acid"],
     "Arthritis": ["Ibuprofen", "Diclofenac", "Paracetamol"],
-    "Heart Attack": ["Aspirin", "Clopidogrel", "Nitroglycerin"],
+    "Heart Attack": [],
     "Viral Infection": ["Paracetamol", "Vitamin C", "Zinc"],
     "Flu": ["Paracetamol", "Vitamin C", "Rest"],
     "Allergic Reaction": ["Cetirizine", "Loratadine", "Levocetirizine", "Betamethasone"],
@@ -375,7 +420,7 @@ function getConditionMedicines(condition: string): string[] {
     "Dehydration": ["Electral ORS"],
     "Vitamin B12 Deficiency": ["Neurobion Forte"],
     "Nerve Damage": ["Neurobion Forte"],
-    "Stroke": ["Ecosprin 75", "Atorvastatin"],
+    "Stroke": [],
     "Meningitis": ["Consult Doctor for Antibiotics"],
     "Hypothyroidism": ["Thyrox 50", "Thyronorm 50"],
     "Hyperthyroidism": ["Consult Doctor"],
@@ -517,9 +562,9 @@ function getConditionRecommendations(condition: string, severity: string): strin
   }
 
   const conditionSpecific: { [key: string]: string[] } = {
-    "Heart Attack": ["Call 102 immediately", "Chew aspirin if not allergic", "Do not drive yourself"],
+    "Heart Attack": ["Call 112 immediately (108/102 may also operate depending on location)", "Go to the nearest emergency room", "Do not drive yourself"],
     Appendicitis: ["Seek emergency care immediately", "Do not eat or drink", "Do not take pain medications"],
-    Asthma: ["Use prescribed inhaler", "Avoid known triggers", "Keep rescue medications handy"],
+    Asthma: ["Use prescribed inhaler if previously prescribed for you", "Avoid known triggers", "Seek urgent care if breathing does not improve"],
     "Food Poisoning": ["Stay hydrated with clear fluids", "Avoid solid foods initially", "Use ORS solution"],
     "Ear Infection": ["Apply a warm compress", "Avoid getting water in the ear"],
     "UTI": ["Drink plenty of water", "Avoid holding urine"],
@@ -529,7 +574,7 @@ function getConditionRecommendations(condition: string, severity: string): strin
     ...baseRecommendations,
     ...(severityRecommendations[severity] || []),
     ...(conditionSpecific[condition] || []),
-    "For emergencies, call 102 (Ambulance) or 108 (Emergency Services)",
+    EMERGENCY_NUMBERS_GUIDANCE,
   ]
 }
 
@@ -546,145 +591,312 @@ function getWhenToSeekCare(severity: string): string {
 function getDefaultCondition(symptoms: string[]): LocalCondition[] {
   return [
     {
-      name: "General Health Concern",
-      probability: 60,
-      description: "Your symptoms suggest a condition that would benefit from professional medical evaluation.",
+      name: "General Health Consultation",
+      relevance: "General consideration",
+      matchedSymptoms: symptoms,
+      description:
+        symptoms.length > 0
+          ? "Your symptoms would benefit from evaluation by a qualified healthcare professional."
+          : "No active emergency or specific condition pattern was matched. Consult a healthcare professional if you have concerns.",
       symptoms,
-      severity: "Moderate",
+      severity: symptoms.length > 0 ? "Moderate" : "Mild",
       recommendations: [
-        "Schedule an appointment with a healthcare provider",
+        "Schedule an appointment with a healthcare provider if symptoms bother you or persist",
         "Keep track of when symptoms occur and their severity",
         "Stay hydrated and get adequate rest",
         "Avoid self-medication without professional guidance",
-        "For emergencies, call 102 (Ambulance) or 108 (Emergency Services)",
+        EMERGENCY_NUMBERS_GUIDANCE,
       ],
-      whenToSeekCare: "As soon as possible for proper diagnosis and treatment",
+      whenToSeekCare: "As soon as appropriate for proper evaluation",
       medicines: [],
     },
   ]
 }
 
-function toUiShape(conditions: LocalCondition[]) {
-  // Determine overall severity (worst among conditions)
-  const order = { Severe: 3, Moderate: 2, Mild: 1 } as const
-  const overall =
-    conditions.reduce(
-      (acc, c) => (order[c.severity] > order[acc] ? c.severity : acc),
-      "Mild" as LocalCondition["severity"],
-    ) || "Mild"
+function toUiShape(
+  conditions: LocalCondition[],
+  emergency: EmergencyResult | undefined,
+  structured: StructuredSymptomAssessment,
+  interpretationSource: "emergency" | "local" | "ai",
+  extraFollowUpQuestions?: string[],
+  extraCareGuidance?: string[],
+) {
+  const rank: Record<"mild" | "moderate" | "severe" | "critical", number> = {
+    mild: 1,
+    moderate: 2,
+    severe: 3,
+    critical: 4,
+  }
 
-  // Create a simple merged recommendations list
+  let overall: "mild" | "moderate" | "severe" | "critical" = conditions.reduce(
+    (acc, c) => {
+      const candidate = c.severity.toLowerCase() as "mild" | "moderate" | "severe"
+      return rank[candidate] > rank[acc] ? candidate : acc
+    },
+    "mild" as "mild" | "moderate" | "severe" | "critical",
+  )
+
+  if (rank[structured.suggestedUrgency] > rank[overall]) {
+    overall = structured.suggestedUrgency
+  }
+
+  if (emergency?.level === "critical") {
+    overall = "critical"
+  } else if (emergency?.level === "warning" && overall === "mild") {
+    overall = "moderate"
+  }
+
   const recSet = new Set<string>()
-  conditions.forEach((c) => c.recommendations.forEach((r) => recSet.add(r)))
+  for (const g of structured.careGuidance) recSet.add(g)
+  if (extraCareGuidance) {
+    for (const g of extraCareGuidance) {
+      if (typeof g === "string" && g.trim()) recSet.add(g.trim())
+    }
+  }
+  conditions.forEach((c) =>
+    c.recommendations.forEach((r) => {
+      // Avoid medicine/dosage suggestions in symptom analysis recommendations
+      if (!/over-the-counter medications/i.test(r)) {
+        recSet.add(r)
+      }
+    }),
+  )
+
+  const followUpSet = new Set<string>(structured.followUpQuestions)
+  if (extraFollowUpQuestions && emergency?.level !== "critical") {
+    for (const q of extraFollowUpQuestions) {
+      if (typeof q === "string" && q.trim()) followUpSet.add(q.trim())
+    }
+  }
 
   return {
     conditions: conditions.map((c) => ({
       name: c.name,
-      probability: c.probability,
+      relevance: c.relevance || "Possible association",
+      matchedSymptoms: c.matchedSymptoms || [],
       description: c.description,
       severity: c.severity.toLowerCase(),
-      medicines: c.medicines || [], // Include medicines in the UI shape
+      whenToSeekCare: c.whenToSeekCare,
+      // Do not recommend medicines or dosages in symptom analysis
+      medicines: [],
     })),
     recommendations: Array.from(recSet),
-    severity: overall.toLowerCase(),
-    disclaimer:
-      "This analysis is for informational purposes only and should not replace professional medical advice. For emergencies, call 102 (Ambulance) or 108 (Emergency Services).",
+    severity: overall,
+    emergency,
+    reportedFacts: structured.reportedFacts,
+    missingInformation: structured.missingInformation,
+    followUpQuestions: emergency?.level === "critical" ? [] : Array.from(followUpSet).slice(0, 5),
+    careGuidance: structured.careGuidance,
+    interpretationSource,
+    disclaimer: `Informational only — ${EMERGENCY_SAFETY_DISCLAIMER} Always consult a qualified healthcare professional. ${EMERGENCY_NUMBERS_GUIDANCE}`,
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json()
-    const raw = body?.symptoms
-    const input = Array.isArray(raw) ? raw : typeof raw === "string" ? raw : ""
-    if (!input || (Array.isArray(input) && input.length === 0) || (typeof input === "string" && !input.trim())) {
-      return NextResponse.json({ error: "Symptoms are required" }, { status: 400 })
+    const rate = checkRateLimit(`analyze-symptoms:${getClientIdentifier(request)}`, {
+      limit: 30,
+      windowMs: 60_000,
+    })
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          error: `Too many requests. Please wait ${rate.retryAfterSeconds}s before trying again. ${EMERGENCY_NUMBERS_GUIDANCE}`,
+        },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+      )
+    }
+
+    const parsedBody = await readJsonBodyWithLimit(request, 24 * 1024)
+    if (!parsedBody.ok) {
+      return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status })
+    }
+
+    const validated = validateStructuredSymptomPayload(parsedBody.data)
+    if (!validated.ok) {
+      return NextResponse.json({ error: validated.error }, { status: 400 })
+    }
+
+    const structuredInput = validated.data
+    // Run emergency detection across ALL reported fields before any AI call;
+    // duration, severity, or trend fields must never suppress emergency detection.
+    const emergency = detectEmergency(structuredInput.combinedEmergencyText)
+    const structuredAssessment = buildStructuredSymptomAssessment(structuredInput, emergency)
+
+    // Critical emergencies return immediate deterministic safety guidance without LLM delay or medicine suggestions
+    if (emergency.level === "critical") {
+      const criticalConditions: LocalCondition[] = [
+        {
+          name: "Potential Medical Emergency",
+          relevance: "Immediate safety alert",
+          matchedSymptoms: emergency.keywords,
+          description: emergency.message,
+          symptoms: emergency.keywords,
+          severity: "Severe",
+          recommendations: [
+            "Call 112 (India's unified emergency helpline) immediately or have someone take you to the nearest emergency department",
+            "Regional numbers 108 (emergency ambulance) and 102 (ambulance/maternal services) may also operate depending on your state/district — dial 112 if unavailable",
+            "Stop all physical activity, rest in a safe position, and do not drive yourself",
+            "Do not wait for automated analysis or take unprescribed medication during a suspected emergency",
+          ],
+          whenToSeekCare: "Immediately — seek emergency medical care right now",
+          medicines: [],
+        },
+      ]
+
+      return NextResponse.json({
+        ...toUiShape(criticalConditions, emergency, structuredAssessment, "emergency"),
+        aiStatus: "Emergency safety screen triggered",
+      })
     }
 
     // Local analysis first (works without any API keys)
-    const localConditions = analyzeSymptoms(input)
+    const localConditions = analyzeSymptoms(structuredInput.input)
 
-    // No API key: return local-only results in the UI shape
-    if (!process.env.OPENAI_API_KEY) {
+    const providers = resolveAiProviderConfigs(process.env, {
+      openaiModel: "gpt-4o",
+      googleModel: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
+    })
+
+    // No API key configured: return local-only results cleanly
+    if (providers.length === 0) {
       return NextResponse.json({
-        ...toUiShape(localConditions),
+        ...toUiShape(localConditions, emergency, structuredAssessment, "local"),
         aiStatus: "Local analysis - AI enhancement unavailable",
       })
     }
 
-    // Try AI enhancement using the AI SDK.
-    try {
-      const { text } = await generateText({
-        model: openai("gpt-4o") as any,
-        system: `You are an expert medical AI diagnostician.
-- Always include a medical disclaimer with Indian emergency numbers (102/108).
-- Base your analysis heavily on the provided symptoms. DO NOT hallucinate rare conditions unless specifically indicated.
-- Provide highly accurate, common conditions first.
-- Only suggest common, over-the-counter medicines or clearly state if prescription is needed.
+    const createModel = (config: AiProviderConfig): LanguageModel => {
+      if (config.provider === "OpenAI") {
+        const openaiClient = createOpenAI({ apiKey: config.apiKey })
+        return openaiClient(config.modelId) as LanguageModel
+      }
+      const google = createGoogleGenerativeAI({ apiKey: config.apiKey })
+      return google(config.modelId) as LanguageModel
+    }
+
+    const generation = await generateWithTimeoutAndFallback({
+      providers,
+      createModel,
+      generateFn: ({ model, system, prompt, abortSignal, maxOutputTokens }) =>
+        generateText({ model, system, prompt, abortSignal, maxOutputTokens }),
+      system: `You are an educational medical information assistant (not a diagnostic tool).
+- Always include a clear non-diagnostic disclaimer and India's unified emergency number 112 (noting that 108/102 availability varies by state/district).
+- Base your analysis strictly on positive (non-negated) symptoms and structured context provided. Ignore negated symptoms such as "no chest pain".
+- If the user reports symptoms in Tamil or another Indian language, preserve their original reported symptom text as-is without silently altering their report, and provide clear, cautious educational guidance.
+- DO NOT invent numeric probabilities, percentages, or confidence scores.
+- DO NOT recommend specific medicines, prescriptions, or dosages. Always return "medicines": [].
+- Clearly distinguish cautious educational explanations from confirmed diagnosis and explain when in-person medical consultation may be appropriate.
 Return STRICT JSON with:
 {
   "disclaimer": "text",
+  "followUpQuestions": ["..."],
+  "careGuidance": ["..."],
   "possibleConditions": [
     {
       "name": "string",
-      "probability": number,
+      "relevance": "Strong symptom overlap" | "Possible association" | "General consideration",
       "description": "string",
       "symptoms": ["..."],
       "severity": "Mild|Moderate|Severe",
       "recommendations": ["..."],
       "whenToSeekCare": "string",
-      "medicines": ["..."]
+      "medicines": []
     }
   ]
 }`,
-        prompt: `Analyze these symptoms for an Indian patient, ensuring high accuracy.
+      prompt: `Analyze these structured symptom details cautiously and educationally for an Indian patient.
+${emergency.level === "warning" ? `CAUTION: Potential urgent/uncertain warning keywords detected (${emergency.keywords.join(", ")}). Prioritize prompt medical evaluation.` : ""}
 
-Symptoms: ${Array.isArray(input) ? input.join(", ") : input}
+Reported Facts (user-provided):
+${JSON.stringify(structuredAssessment.reportedFacts, null, 2)}
 
-Base analysis to refine (you may correct probabilities or add missing obvious conditions, but keep it realistic):
-${JSON.stringify(localConditions, null, 2)}`,
+Missing Information Identified:
+${JSON.stringify(structuredAssessment.missingInformation, null, 2)}
+
+Base local analysis (refine safely without numeric probabilities, medicines, or dosages):
+${JSON.stringify(localConditions.map((c) => ({ ...c, medicines: [] })), null, 2)}`,
+      timeoutMs: 15000,
+      maxOutputTokens: 1200,
+    })
+
+    if (!generation.text) {
+      const errorCode = generation.errorCode ?? "UNKNOWN_ERROR"
+      console.warn("[analyze-symptoms] Falling back to local analysis", {
+        errorCode,
+        timedOut: generation.timedOut,
+        reason: generation.errorReason,
       })
-
-      let enhanced = null as null | {
-        disclaimer: string
-        possibleConditions: LocalCondition[]
-      }
-
-      try {
-        enhanced = JSON.parse(text)
-      } catch {
-        enhanced = null
-      }
-
-      if (enhanced?.possibleConditions?.length) {
-        // Map to UI shape expected by the client (conditions + recommendations + severity)
-        const ui = toUiShape(enhanced.possibleConditions)
-        return NextResponse.json({
-          ...ui,
-          // Prefer AI disclaimer if provided
-          disclaimer: enhanced.disclaimer || ui.disclaimer,
-          aiStatus: "AI-enhanced analysis successful",
-        })
-      }
-
-      // If parsing failed or AI returned unexpected shape, fall back to local
       return NextResponse.json({
-        ...toUiShape(localConditions),
-        aiStatus: "AI parsing failed - using local analysis",
-      })
-    } catch (aiErr) {
-      console.error("AI API Error:", aiErr)
-      return NextResponse.json({
-        ...toUiShape(localConditions),
-        aiStatus: "AI service unavailable - using local analysis",
+        ...toUiShape(localConditions, emergency, structuredAssessment, "local"),
+        aiStatus: formatAiFailureStatus(errorCode, "local-analysis"),
+        aiErrorCode: errorCode,
       })
     }
+
+    const enhanced = parseAiJsonResponse<{
+      disclaimer?: string
+      followUpQuestions?: string[]
+      careGuidance?: string[]
+      possibleConditions?: LocalCondition[]
+    }>(generation.text)
+
+    if (enhanced?.possibleConditions?.length) {
+      const normalizedConditions: LocalCondition[] = enhanced.possibleConditions
+        .filter((c) => c && typeof c.name === "string" && c.name.trim().length > 0)
+        .map((c) => ({
+          name: c.name.trim(),
+          relevance: typeof c.relevance === "string" && c.relevance.trim() ? c.relevance.trim() : "Possible association",
+          matchedSymptoms: Array.isArray(c.matchedSymptoms) ? c.matchedSymptoms : [],
+          description:
+            typeof c.description === "string" && c.description.trim()
+              ? c.description.trim()
+              : "Consult a healthcare professional for evaluation.",
+          symptoms: Array.isArray(c.symptoms) ? c.symptoms : [],
+          severity:
+            c.severity === "Severe" || c.severity === "Moderate" || c.severity === "Mild"
+              ? c.severity
+              : "Moderate",
+          recommendations: Array.isArray(c.recommendations) ? c.recommendations : [],
+          whenToSeekCare:
+            typeof c.whenToSeekCare === "string" && c.whenToSeekCare.trim()
+              ? c.whenToSeekCare.trim()
+              : "Consult a doctor if symptoms persist or worsen.",
+          medicines: [],
+        }))
+
+      if (normalizedConditions.length > 0) {
+        const ui = toUiShape(
+          normalizedConditions,
+          emergency,
+          structuredAssessment,
+          "ai",
+          Array.isArray(enhanced.followUpQuestions) ? enhanced.followUpQuestions : undefined,
+          Array.isArray(enhanced.careGuidance) ? enhanced.careGuidance : undefined,
+        )
+        return NextResponse.json({
+          ...ui,
+          disclaimer: enhanced.disclaimer || ui.disclaimer,
+          aiStatus: `AI-enhanced analysis successful (${generation.provider})`,
+        })
+      }
+    }
+
+    return NextResponse.json({
+      ...toUiShape(localConditions, emergency, structuredAssessment, "local"),
+      aiStatus: formatAiFailureStatus("INVALID_RESPONSE", "local-analysis"),
+      aiErrorCode: "INVALID_RESPONSE",
+    })
   } catch (error) {
-    console.error("Error analyzing symptoms:", error)
+    const sanitized = sanitizeAiError(error)
+    console.error("Error analyzing symptoms:", {
+      code: sanitized.code,
+      message: sanitized.message,
+    })
     return NextResponse.json(
       {
-        error:
-          "Failed to analyze symptoms. Please try again or consult a healthcare professional. For emergencies, call 102 or 108.",
+        error: `Failed to analyze symptoms. Please try again or consult a healthcare professional. ${EMERGENCY_NUMBERS_GUIDANCE}`,
+        aiErrorCode: sanitized.code,
       },
       { status: 500 },
     )

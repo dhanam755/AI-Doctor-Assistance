@@ -2,7 +2,6 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Button } from "@/components/ui/button"
 import { Stethoscope, Home, Users, Pill, Phone, Menu, X } from "lucide-react"
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
@@ -36,10 +35,12 @@ export function AppHeader() {
       <div className="bg-gradient-to-r from-rose-600 via-red-600 to-rose-600 text-white text-center py-1.5 px-4 text-[13px] font-medium tracking-wide">
         <Phone className="inline h-3 w-3 mr-1.5 -mt-px" />
         Emergency?{" "}
-        <a href="tel:102" className="underline underline-offset-2 font-bold hover:text-rose-200 transition-colors">102</a>
-        {" "}(Ambulance) ·{" "}
-        <a href="tel:108" className="underline underline-offset-2 font-bold hover:text-rose-200 transition-colors">108</a>
-        {" "}(Emergency)
+        <a href="tel:112" className="underline underline-offset-2 font-bold hover:text-rose-200 transition-colors">112</a>
+        {" "}(Unified Helpline) ·{" "}
+        <a href="tel:108" className="underline underline-offset-2 font-semibold hover:text-rose-200 transition-colors">108</a>
+        {" "}/{" "}
+        <a href="tel:102" className="underline underline-offset-2 font-semibold hover:text-rose-200 transition-colors">102</a>
+        {" "}(Regional availability varies)
       </div>
 
       <header

@@ -63,8 +63,9 @@ export function AppFooter() {
                 <p className="text-[13px] text-red-300 font-medium leading-relaxed">
                   <Phone className="inline h-3.5 w-3.5 mr-1 -mt-px" />
                   Call{" "}
-                  <a href="tel:102" className="underline underline-offset-2 font-bold">102</a> (Ambulance) or{" "}
-                  <a href="tel:108" className="underline underline-offset-2 font-bold">108</a> (Emergency)
+                  <a href="tel:112" className="underline underline-offset-2 font-bold">112</a> (India Unified Emergency). Regional{" "}
+                  <a href="tel:108" className="underline underline-offset-2 font-semibold">108</a> /{" "}
+                  <a href="tel:102" className="underline underline-offset-2 font-semibold">102</a> availability varies by state/district.
                 </p>
               </div>
             </div>

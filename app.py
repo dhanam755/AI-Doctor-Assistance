@@ -11,16 +11,20 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import openai
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'your-secret-key-here'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql://username:password@localhost/ai_doctor_db'
+app.config['SECRET_KEY'] = os.getenv('FLASK_SECRET_KEY') or os.urandom(24).hex()
+app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'sqlite:///ai_doctor_legacy.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
-CORS(app)
+_allowed_origins = [
+    o.strip() for o in os.getenv('FRONTEND_ORIGIN', 'http://localhost:3000').split(',') if o.strip()
+]
+CORS(app, resources={r"/api/*": {"origins": _allowed_origins}})
 
-# OpenAI configuration (you'll need to set your API key)
+# OpenAI configuration loaded from environment (never hardcoded)
 from openai import OpenAI
-client = OpenAI(api_key=os.getenv('OPENAI_API_KEY', 'your-openai-api-key'))
+_openai_api_key = os.getenv('OPENAI_API_KEY')
+client = OpenAI(api_key=_openai_api_key) if _openai_api_key else None
 
 # Database Models
 class User(db.Model):
@@ -85,7 +89,7 @@ class ChatMessage(db.Model):
     response = db.Column(db.Text, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-# Enhanced Medical Analysis Class
+
 class AdvancedMedicalAnalyzer:
     def __init__(self):
         self.medical_knowledge = {
@@ -803,4 +807,8 @@ def user_history():
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(
+        debug=os.getenv('FLASK_DEBUG', '').lower() == 'true',
+        host=os.getenv('FLASK_HOST', '127.0.0.1'),
+        port=int(os.getenv('FLASK_PORT', '5000')),
+    )

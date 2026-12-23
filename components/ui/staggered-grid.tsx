@@ -1,5 +1,6 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { cn } from '@/lib/utils'
@@ -64,7 +65,7 @@ export function StaggeredGrid({ className, showFooter = true }: StaggeredGridPro
                     </h2>
 
                     <p className="text-[17px] md:text-[20px] text-[#777b86] leading-relaxed italic flex flex-wrap justify-center">
-                        "Empowering better health decisions through accessible, intelligent AI guidance—available whenever you need it."
+                        &quot;Empowering better health decisions through accessible, intelligent AI guidance—available whenever you need it.&quot;
                     </p>
                 </div>
             </section>
@@ -119,9 +120,9 @@ export function StaggeredGrid({ className, showFooter = true }: StaggeredGridPro
                     >
                         @ashishacharjee
                     </a>
-                    <a href="/" className="hover:opacity-60 transition-opacity">
+                    <Link href="/" className="hover:opacity-60 transition-opacity">
                         AI Doctor Assistance
-                    </a>
+                    </Link>
                 </footer>
             )}
         </div>

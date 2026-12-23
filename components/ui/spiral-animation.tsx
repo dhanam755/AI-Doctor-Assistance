@@ -1,13 +1,5 @@
 "use client"
 import React, { useEffect, useRef, useState } from "react"
-import { gsap } from "gsap"
-
-class Vector2D {
-  constructor(public x: number, public y: number) {}
-  static random(min: number, max: number): number {
-    return min + Math.random() * (max - min)
-  }
-}
 
 class Vector3D {
   constructor(public x: number, public y: number, public z: number) {}

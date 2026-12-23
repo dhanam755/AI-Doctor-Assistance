@@ -10,6 +10,7 @@ import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { AlertTriangle, Heart, Activity, TrendingUp, TrendingDown } from "lucide-react"
+import { useLanguage } from "@/components/language-provider"
 
 interface HealthRiskData {
   age: number
@@ -38,6 +39,7 @@ interface RiskAssessment {
 }
 
 export function HealthRiskCalculator() {
+  const { t } = useLanguage()
   const [formData, setFormData] = useState<HealthRiskData>({
     age: 30,
     bmi: 25,
@@ -54,7 +56,7 @@ export function HealthRiskCalculator() {
   const [isLoading, setIsLoading] = useState(false)
   const [medicationInput, setMedicationInput] = useState("")
 
-  const handleInputChange = (field: keyof HealthRiskData, value: any) => {
+  const handleInputChange = <K extends keyof HealthRiskData>(field: K, value: HealthRiskData[K]) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
   }
 
@@ -87,7 +89,7 @@ export function HealthRiskCalculator() {
   const calculateRisk = async () => {
     setIsLoading(true)
     try {
-      const response = await fetch("/api/health-risk-assessment", {
+      const response = await fetch("/api/health-risk-assessment/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -101,26 +103,67 @@ export function HealthRiskCalculator() {
       setAssessment(data.assessment.risk_assessment)
     } catch (error) {
       console.error("Error calculating risk:", error)
-      // Fallback calculation for demo
-      const mockAssessment: RiskAssessment = {
-        total_risk_score: Math.random() * 100,
-        risk_level: "Moderate",
+      // Deterministic educational wellness heuristic (not clinically validated)
+      const safeAge = Number.isFinite(formData.age) ? formData.age : 30
+      const safeBmi = Number.isFinite(formData.bmi) ? formData.bmi : 25
+      const safeSystolic = Number.isFinite(formData.bp_systolic) ? formData.bp_systolic : 120
+      const safeDiastolic = Number.isFinite(formData.bp_diastolic) ? formData.bp_diastolic : 80
+      const safeCholesterol = Number.isFinite(formData.cholesterol) ? formData.cholesterol : 200
+
+      const age_risk = safeAge > 20 ? Math.min(((safeAge - 20) / 60) * 100, 100) : 0
+      const bmi_risk = safeBmi > 30 ? 40 : safeBmi > 25 ? 20 : 0
+      const blood_pressure_risk =
+        safeSystolic > 140 || safeDiastolic > 90
+          ? 50
+          : safeSystolic > 130 || safeDiastolic > 85
+            ? 25
+            : 0
+      const cholesterol_risk =
+        safeCholesterol > 200 ? Math.max(((safeCholesterol - 200) / 100) * 30, 0) : 0
+      const lifestyle_risk = (formData.smoking ? 30 : 0) + (formData.diabetes ? 25 : 0)
+      const family_history_risk = formData.family_history.length * 10
+
+      const total_risk_score = Math.min(
+        Math.round(
+          (age_risk * 0.2 +
+            bmi_risk * 0.15 +
+            blood_pressure_risk * 0.25 +
+            cholesterol_risk * 0.15 +
+            lifestyle_risk * 0.15 +
+            family_history_risk * 0.1) *
+            100,
+        ) / 100,
+        100,
+      )
+
+      const risk_level =
+        total_risk_score > 70
+          ? "Elevated (Educational Estimate)"
+          : total_risk_score > 50
+            ? "Above Average (Educational Estimate)"
+            : total_risk_score > 30
+              ? "Moderate (Educational Estimate)"
+              : "Lower (Educational Estimate)"
+
+      const deterministicEstimate: RiskAssessment = {
+        total_risk_score,
+        risk_level,
         risk_factors: {
-          age_risk: ((formData.age - 20) / 60) * 100,
-          bmi_risk: formData.bmi > 25 ? 20 : 0,
-          blood_pressure_risk: formData.bp_systolic > 130 ? 25 : 0,
-          cholesterol_risk: formData.cholesterol > 200 ? 15 : 0,
-          lifestyle_risk: (formData.smoking ? 30 : 0) + (formData.diabetes ? 25 : 0),
-          family_history_risk: formData.family_history.length * 10,
+          age_risk: Math.round(age_risk * 100) / 100,
+          bmi_risk,
+          blood_pressure_risk,
+          cholesterol_risk: Math.round(cholesterol_risk * 100) / 100,
+          lifestyle_risk,
+          family_history_risk,
         },
         recommendations: [
-          "Maintain regular physical activity",
-          "Follow a balanced diet",
-          "Monitor blood pressure regularly",
-          "Schedule regular health checkups",
+          "Discuss your blood pressure, cholesterol, and blood sugar numbers with a qualified clinician",
+          "Maintain regular physical activity and a balanced diet",
+          "Avoid tobacco and monitor blood pressure periodically",
+          "Seek professional medical screening for validated cardiovascular or metabolic risk assessment",
         ],
       }
-      setAssessment(mockAssessment)
+      setAssessment(deterministicEstimate)
     } finally {
       setIsLoading(false)
     }
@@ -129,13 +172,13 @@ export function HealthRiskCalculator() {
   const getRiskColor = (level: string) => {
     switch (level.toLowerCase()) {
       case "low":
-        return "text-[#17191c] bg-[#f2f2f3]"
+        return "text-[#0f766e] bg-[#f0fdfa]"
       case "moderate":
-        return "text-[#5d2a1a] bg-[#fbe1d1]"
+        return "text-[#92400e] bg-[#fffbeb]"
       case "high":
-        return "text-[#17191c] bg-[#f2f2f3]"
+        return "text-[#0369a1] bg-[#f0f9ff]"
       case "very high":
-        return "text-white bg-[#17191c]"
+        return "text-white bg-[#be123c]"
       default:
         return "text-[#777b86] bg-[#f2f2f3]"
     }
@@ -147,10 +190,11 @@ export function HealthRiskCalculator() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Heart className="h-6 w-6 text-[#17191c]" />
-            Health Risk Assessment Calculator
+            {t.components.healthRisk.title || "Educational Wellness Estimate"}
           </CardTitle>
           <p className="text-[#777b86]">
-            Calculate your personalized health risk score using advanced Python-based medical algorithms
+            {t.components.healthRisk.subtitle || "Informational lifestyle risk overview — not clinically validated."}{" "}
+            ({t.components.healthRisk.disclaimer})
           </p>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -227,7 +271,7 @@ export function HealthRiskCalculator() {
               <Checkbox
                 id="smoking"
                 checked={formData.smoking}
-                onCheckedChange={(checked) => handleInputChange("smoking", checked)}
+                onCheckedChange={(checked) => handleInputChange("smoking", checked === true)}
               />
               <Label htmlFor="smoking" className="text-[#17191c]">Current smoker</Label>
             </div>
@@ -235,7 +279,7 @@ export function HealthRiskCalculator() {
               <Checkbox
                 id="diabetes"
                 checked={formData.diabetes}
-                onCheckedChange={(checked) => handleInputChange("diabetes", checked)}
+                onCheckedChange={(checked) => handleInputChange("diabetes", checked === true)}
               />
               <Label htmlFor="diabetes" className="text-[#17191c]">Diagnosed with diabetes</Label>
             </div>
@@ -289,41 +333,53 @@ export function HealthRiskCalculator() {
           </div>
 
           <Button onClick={calculateRisk} disabled={isLoading} className="w-full">
-            {isLoading ? "Calculating Risk..." : "Calculate Health Risk"}
+            {isLoading ? "Calculating Estimate..." : "View Educational Wellness Estimate"}
           </Button>
         </CardContent>
       </Card>
 
-      {/* Risk Assessment Results */}
+      {/* Wellness Estimate Results */}
       {assessment && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-[#17191c]">
               <Activity className="h-6 w-6 text-[#17191c]" />
-              Your Health Risk Assessment
+              Educational Wellness Estimate (Unvalidated)
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Overall Risk Score */}
+            <div className="p-4 rounded-2xl border border-[#ececec] bg-[#fafafb] text-xs text-[#777b86] leading-relaxed">
+              <strong className="text-[#17191c]">Important Limitations:</strong> This output is an illustrative
+              educational wellness heuristic, <strong>not</strong> a clinically validated medical risk model (such as
+              ASCVD, Framingham, or QRISK). It cannot diagnose, predict, or rule out any disease. Please consult a
+              qualified healthcare professional for formal clinical screening.
+            </div>
+
+            {/* Illustrative Wellness Index */}
             <div className="text-center space-y-4">
-              <div className="text-4xl font-medium text-[#17191c]">{assessment.total_risk_score.toFixed(1)}%</div>
-              <Badge className={`text-lg px-4 py-2 ${getRiskColor(assessment.risk_level)}`}>
-                {assessment.risk_level} Risk
+              <div className="text-xs uppercase tracking-wider text-[#777b86]">
+                Educational Wellness Index (0–100 scale, unvalidated)
+              </div>
+              <div className="text-4xl font-medium text-[#17191c]">
+                {assessment.total_risk_score.toFixed(1)} / 100
+              </div>
+              <Badge className={`text-sm px-4 py-2 ${getRiskColor(assessment.risk_level)}`}>
+                {assessment.risk_level}
               </Badge>
               <Progress value={assessment.total_risk_score} className="w-full h-3 bg-[#f2f2f3] [&>div]:bg-[#17191c]" />
             </div>
 
             <Separator />
 
-            {/* Risk Factor Breakdown */}
+            {/* Heuristic Factor Breakdown */}
             <div>
-              <h3 className="text-lg font-semibold mb-4">Risk Factor Breakdown</h3>
+              <h3 className="text-lg font-semibold mb-4">Illustrative Factor Contributions</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {Object.entries(assessment.risk_factors).map(([factor, score]) => (
                   <div key={factor} className="flex items-center justify-between p-3 bg-[#fafafb] rounded-2xl">
-                    <span className="capitalize font-medium text-[#17191c]">{factor.replace("_", " ")}</span>
+                    <span className="capitalize font-medium text-[#17191c]">{factor.replace(/_/g, " ")}</span>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-[#17191c]">{score.toFixed(1)}%</span>
+                      <span className="text-sm font-medium text-[#17191c]">{score.toFixed(1)} pts</span>
                       {score > 30 ? (
                         <TrendingUp className="h-4 w-4 text-[#17191c]" />
                       ) : (

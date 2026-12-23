@@ -1,34 +1,10 @@
-"use client"
-
-import "./capybara.css"
-
 export default function Loading() {
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center">
-      <div className="capybaraloader">
-        <div className="capybara">
-          <div className="capyhead">
-            <div className="capyear">
-              <div className="capyear2"></div>
-            </div>
-            <div className="capyear"></div>
-            <div className="capymouth">
-              <div className="capylips"></div>
-              <div className="capylips"></div>
-            </div>
-            <div className="capyeye"></div>
-            <div className="capyeye"></div>
-          </div>
-          <div className="capyleg"></div>
-          <div className="capyleg2"></div>
-          <div className="capyleg2"></div>
-          <div className="capy"></div>
-        </div>
-        <div className="loader">
-          <div className="loaderline"></div>
-        </div>
+    <div className="w-full max-w-[1200px] mx-auto px-4 py-12">
+      <div className="flex items-center justify-center gap-2 text-sm text-[#475569]">
+        <span className="h-4 w-4 rounded-full border-2 border-[#0369a1] border-t-transparent animate-spin" />
+        <span>Loading clinical service...</span>
       </div>
-      <p className="mt-8 text-[#17191c] font-serif tracking-wide opacity-70">Loading...</p>
     </div>
   )
 }

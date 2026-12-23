@@ -5,8 +5,9 @@ This can be called from the Next.js API routes for complex medical processing
 
 import json
 import re
+import sys
 from typing import Dict, List, Any
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import requests
 
 @dataclass
@@ -243,9 +244,20 @@ class MedicalAIService:
         return medicine_db.get(condition.lower(), [])
 
 def main():
-    """Example usage of the Medical AI Service"""
+    """Run Medical AI Service from piped stdin JSON (API mode) or standalone demo."""
     service = MedicalAIService()
-    
+
+    if not sys.stdin.isatty():
+        raw_input = sys.stdin.read().strip()
+        if raw_input:
+            payload = json.loads(raw_input)
+            raw_symptoms = payload.get("symptoms", "")
+            symptoms_text = ", ".join(raw_symptoms) if isinstance(raw_symptoms, list) else str(raw_symptoms)
+            patient_context = payload.get("patientContext")
+            analysis = service.analyze_symptoms(symptoms_text, patient_context)
+            print(json.dumps(asdict(analysis)))
+            return
+
     # Test cases
     test_symptoms = [
         "I have fever and headache for 2 days",

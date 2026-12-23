@@ -3,7 +3,8 @@
 import { motion, AnimatePresence } from "framer-motion"
 import { Phone, AlertTriangle, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import type { EmergencyResult } from "@/lib/emergency-detector"
+import { useLanguage } from "@/components/language-provider"
+import { EMERGENCY_SAFETY_DISCLAIMER, type EmergencyResult } from "@/lib/emergency-detector"
 
 interface EmergencyAlertProps {
   emergency: EmergencyResult
@@ -11,6 +12,7 @@ interface EmergencyAlertProps {
 }
 
 export function EmergencyAlert({ emergency, onDismiss }: EmergencyAlertProps) {
+  const { language, t } = useLanguage()
   if (emergency.level === "none") return null
 
   const isCritical = emergency.level === "critical"
@@ -43,37 +45,58 @@ export function EmergencyAlert({ emergency, onDismiss }: EmergencyAlertProps) {
           <div className={`p-2.5 rounded-xl ${isCritical ? "bg-red-100" : "bg-amber-100"}`}>
             <AlertTriangle className={`h-6 w-6 ${isCritical ? "text-red-600 animate-pulse" : "text-amber-600"}`} />
           </div>
-          <div className="flex-1 min-w-0">
-            <h4 className={`font-bold text-base mb-1 ${isCritical ? "text-red-800" : "text-amber-800"}`}>
-              {isCritical ? "🚨 Medical Emergency Detected" : "⚠️ Urgent Medical Concern"}
+          <div className="flex-1 min-w-0 pr-6">
+            <h4 className={`font-bold text-base mb-1 ${isCritical ? "text-red-800" : "text-amber-900"}`}>
+              {isCritical ? `🚨 ${t.components.emergencyAlert.criticalTitle}` : `⚠️ ${t.components.emergencyAlert.warningTitle}`}
             </h4>
-            <p className={`text-sm leading-relaxed mb-3 ${isCritical ? "text-red-700" : "text-amber-700"}`}>
+            <p className={`text-sm leading-relaxed mb-3 ${isCritical ? "text-red-700" : "text-amber-800"}`}>
               {emergency.message}
             </p>
 
-            {isCritical && (
-              <div className="flex flex-wrap gap-2">
-                <a href="tel:102">
-                  <Button
-                    size="sm"
-                    className="bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-600/30 font-bold"
-                  >
-                    <Phone className="h-4 w-4 mr-1.5" />
-                    Call 102 (Ambulance)
-                  </Button>
-                </a>
-                <a href="tel:108">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="border-red-300 text-red-700 hover:bg-red-100 font-bold"
-                  >
-                    <Phone className="h-4 w-4 mr-1.5" />
-                    Call 108 (Emergency)
-                  </Button>
-                </a>
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <a href="tel:112">
+                <Button
+                  size="sm"
+                  className={
+                    isCritical
+                      ? "bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-600/30 font-bold rounded-full"
+                      : "bg-amber-700 hover:bg-amber-800 text-white font-semibold rounded-full"
+                  }
+                >
+                  <Phone className="h-4 w-4 mr-1.5" />
+                  {t.components.emergencyAlert.call112}
+                </Button>
+              </a>
+              {isCritical && (
+                <>
+                  <a href="tel:108">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="border-red-300 text-red-700 hover:bg-red-100 font-semibold rounded-full"
+                    >
+                      <Phone className="h-4 w-4 mr-1.5" />
+                      {t.components.emergencyAlert.call108}
+                    </Button>
+                  </a>
+                  <a href="tel:102">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="border-red-300 text-red-700 hover:bg-red-100 font-semibold rounded-full"
+                    >
+                      <Phone className="h-4 w-4 mr-1.5" />
+                      {language === "ta" ? "102 (பகுதி சேவை)" : "102 (Regional)"}
+                    </Button>
+                  </a>
+                </>
+              )}
+            </div>
+
+            <p className={`text-xs ${isCritical ? "text-red-700/90" : "text-amber-800/90"}`}>
+              {t.components.emergencyAlert.seekCareNote}{" "}
+              {emergency.disclaimer || EMERGENCY_SAFETY_DISCLAIMER}
+            </p>
           </div>
         </div>
       </motion.div>
